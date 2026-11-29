@@ -62,6 +62,13 @@
         cta_location: loc,
         page_path: window.location.pathname
       });
+    } else if (/^mailto:/i.test(href)) {
+      // Any other "email me" link (e.g. the contact line on /consulting/).
+      track('contact_email_click', {
+        method: 'email',
+        cta_location: loc,
+        page_path: window.location.pathname
+      });
     } else if (/\/consulting\/?(?:[?#]|$)/.test(href)) {
       // Mid-funnel — a post CTA sending the reader to the consulting page.
       track('consulting_cta_click', {
@@ -71,19 +78,21 @@
     }
   }, true);
 
-  // People whose mailto doesn't open a mail app copy the address instead.
-  // Count that as a free-check request too (once per pageview).
+  // People whose mailto doesn't open a mail app copy the address instead
+  // (once per pageview). On the monitoring pages that's a free-check request;
+  // anywhere else it's a plain contact.
   var copyTracked = false;
   document.addEventListener('copy', function () {
     if (copyTracked) return;
-    if (!/^\/monitoring\/(?:free-exposure-check\/?)?$/.test(window.location.pathname)) return;
     var sel = window.getSelection ? String(window.getSelection()) : '';
     if (!/javier@thehiddenport\.dev/i.test(sel)) return;
     copyTracked = true;
-    track('exposure_check_submit', {
+    var path = window.location.pathname;
+    var onMonitoring = /^\/monitoring\/(?:free-exposure-check\/?)?$/.test(path);
+    track(onMonitoring ? 'exposure_check_submit' : 'contact_email_click', {
       method: 'copy_email',
-      cta_location: window.location.pathname,
-      page_path: window.location.pathname
+      cta_location: path,
+      page_path: path
     });
   });
 })();
