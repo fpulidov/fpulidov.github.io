@@ -4,6 +4,7 @@ description: "AWS security consultant based in Sevilla, Spain. Cloud security au
 layout: "single"
 author: "Javier Pulido"
 searchHidden: true
+ShowToc: false
 url: "/consulting/"
 ---
 
@@ -11,7 +12,9 @@ I'm an **AWS security consultant based in Sevilla, Spain**, working remotely wit
 
 If your team is dealing with unclear detection coverage, IAM sprawl, an upcoming audit, or an incident you're not sure how to prevent from repeating — that's where I can help.
 
-> **¿Buscas un consultor de seguridad AWS en España?** Trabajo con empresas en toda Europa desde Sevilla. Español e inglés. [Reserva una llamada gratuita](https://calendly.com/javier-thehiddenport/30min).
+> **Start with a free 30-minute call.** You tell me what you're dealing with, I ask questions, and we figure out together whether I can help — no pitch deck, no obligation.
+>
+> **[Book a slot on Calendly →](https://calendly.com/javier-thehiddenport/30min)** &nbsp;·&nbsp; or email [javier@thehiddenport.dev](mailto:javier@thehiddenport.dev)
 
 ## What I Do
 
@@ -68,9 +71,18 @@ If emailing, please include:
 
 I typically respond within 48 hours. CET/CEST timezone; happy to accommodate other time zones for the intro call.
 
+> **¿Buscas un consultor de seguridad AWS en España?** Trabajo con empresas en toda Europa desde Sevilla. Español e inglés. [Reserva una llamada gratuita](https://calendly.com/javier-thehiddenport/30min).
+
+## Not Ready for a Call?
+
+Two free, no-obligation ways to get something useful first:
+
+- **GuardDuty cost review** — send me last month's GuardDuty usage breakdown (a screenshot is fine) and I'll tell you what to trim. **[Email me for a cost review](mailto:javier@thehiddenport.dev?subject=GuardDuty%20cost%20review)**.
+- **Credential exposure check** — I'll check whether your team's passwords or session cookies are already circulating in breach data and infostealer logs. **[Get the free exposure check](/monitoring/free-exposure-check/)**.
+
 ---
 
-**In the meantime, some things you can read:**
+**Or, some things you can read:**
 - [AWS Security Checklist: 30-Minute Account Review](/posts/aws-security-checklist-2026/) — quick self-audit you can run today
 - [AWS Misconfigurations I Find in Every Security Audit](/posts/aws-security-misconfigurations-guide/) — the recurring findings across environments
 - [Real-World Phishing Incident Response](/posts/real-world-phishing-incident-response/) — a walkthrough of how I approach IR
