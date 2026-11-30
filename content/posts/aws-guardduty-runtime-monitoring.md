@@ -304,7 +304,7 @@ Runtime Monitoring is priced per vCPU per month, regardless of resource type:
 - EKS: vCPUs of the underlying node (not the pod request)
 - Fargate: vCPUs allocated to the task
 
-**Cost offset:** When the agent is active on an EC2 instance, VPC Flow Log analysis charges (~$1.00–$1.50 per GB) are waived for that instance. For high-traffic instances, this offset can be significant.
+**Cost offset:** When the agent is active on an EC2 instance, VPC Flow Log analysis charges ($0.25–$1.00 per GB, depending on volume tier) are waived for that instance. For high-traffic instances, this offset can be significant — sometimes larger than the agent's cost. The full billing breakdown is in [AWS GuardDuty Pricing Explained](/posts/aws-guardduty-pricing/).
 
 **Free trial:** 30 days of Runtime Monitoring at no cost when first enabled. Use this to evaluate findings and estimate ongoing costs in the **Usage** tab.
 

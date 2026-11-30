@@ -116,6 +116,8 @@ The new **AWS Security Hub** adds a second way to buy them:
 
 Which is cheaper depends entirely on your resource counts and log volume — there's no universal answer. The Security Hub console has a **cost estimator** that compares the bundled plans against standalone pricing for your actual numbers; use it before committing, and use the free trials (15 days for Inspector, 30 for GuardDuty) to get real figures instead of guesses.
 
+For a line-by-line breakdown of what drives the GuardDuty side of the bill, see [AWS GuardDuty Pricing Explained](/posts/aws-guardduty-pricing/).
+
 Two cost controls worth knowing regardless of how you buy:
 
 - **Inspector:** limit the ECR rescan duration to how long images actually stay in use, scope enhanced scanning to the repositories that matter, and exclude throwaway EC2 instances with the `InspectorEc2Exclusion` tag.
