@@ -1,5 +1,5 @@
 ---
-title: "AWS GuardDuty Setup: Route Findings to Slack & Your SIEM in 10 Minutes"
+title: "AWS GuardDuty Setup: Route Findings to Slack & Your SIEM in 10 Minutes"
 aliases: ["/posts/aws-guardduty-setup-findings-siem-integration/"]
 description: "Enable GuardDuty, filter noisy findings by severity, and wire EventBridge alerts to Slack or your SIEM — with Terraform and Console steps. Includes which finding types actually need your attention."
 summary: "Enable GuardDuty, filter noisy findings by severity, and wire EventBridge alerts to Slack or your SIEM — with Terraform and Console steps."
@@ -33,7 +33,7 @@ GuardDuty findings are categorized into several types, such as:
 - **Malware**: Detection of known malware signatures or behaviors.
 - **Data Exfiltration**: Unusual data transfers that may indicate data theft.
 
-Each finding includes details like the affected resource, the nature of the threat, and its severity level (Low, Medium, High). 
+Each finding includes details like the affected resource, the nature of the threat, and its severity level (Low, Medium, High, or Critical for attack sequences). [GuardDuty Finding Types Explained](/posts/aws-guardduty-finding-types/) decodes the finding names and covers what to do first for the ones you'll actually see.
 
 ### Viewing Findings
 

@@ -36,7 +36,7 @@ If you don't have these yet, stop here and set them up first. Without logging, i
 ## Scenario 1: Compromised IAM Access Keys
 
 **Detection signals:**
-- GuardDuty finding: `UnauthorizedAccess:IAMUser/InstanceCredentialExfiltration`
+- GuardDuty finding: `UnauthorizedAccess:IAMUser/InstanceCredentialExfiltration.OutsideAWS` (or `.InsideAWS`)
 - CloudTrail: API calls from unfamiliar IP addresses or regions
 - Console login from a location your team doesn't operate in
 - Sudden spike in API calls (especially `DescribeInstances`, `ListBuckets`, or `GetCallerIdentity`)
@@ -273,6 +273,8 @@ aws guardduty get-findings \
 | `Trojan:EC2/` | EC2 instance | Isolate immediately |
 | `Policy:S3/` | S3 bucket | Block public access |
 | `Exfiltration:S3/` | S3 bucket | Review access logs, block source |
+
+For individual finding names — which ones mean a real compromise and which are background noise — see [GuardDuty Finding Types Explained](/posts/aws-guardduty-finding-types/).
 
 **Step 3 — Enrich with context:**
 
