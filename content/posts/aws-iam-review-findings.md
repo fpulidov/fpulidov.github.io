@@ -174,7 +174,7 @@ for kind, key, name in (("UserDetailList", "UserPolicyList", "UserName"),
                 print(f"inline policy: {entity[name]} / {ip['PolicyName']}")
 ```
 
-For a broader sweep of escalation paths (not just PassRole), [Prowler](/posts/prowler-vs-aws-security-hub/) has a check for it: `prowler aws --checks iam_policy_allows_privilege_escalation`.
+For a broader sweep of escalation paths (not just PassRole), [Prowler](/posts/prowler-vs-aws-security-hub/) has a check for it: `prowler aws --checks iam_policy_allows_privilege_escalation`. It looks at customer-managed policies, so keep the script above for inline ones.
 
 **Fix:** scope `PassRole` to the roles that workload actually needs, and to the service it passes them to:
 
