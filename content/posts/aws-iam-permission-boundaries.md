@@ -227,6 +227,7 @@ The mental model matters more than the syntax: **boundaries are ceilings, not gr
 
 ## Related Reading
 
+- [What I Fix in Every AWS IAM Review](/posts/aws-iam-review/) — the ten IAM checks I run, including role creation without a boundary
 - [AWS SCPs That Actually Work](/posts/aws-scp-best-practices/) — the account-wide equivalent, and when to reach for it
 - [Enforcing Least Privilege in AWS IAM](/posts/aws-enforcing-least-privilege/) — the workflow for tightening the policies that boundaries cap
 - [IAM Users Are Dead: Modern AWS Access Control for 2026](/posts/aws-iam-users-alternatives/) — pair boundaries with Identity Center for human access

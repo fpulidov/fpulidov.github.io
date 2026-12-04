@@ -360,6 +360,7 @@ Test it on a sandbox OU before attaching it widely; [SCP Best Practices](/posts/
 ---
 
 **Related guides:**
+- [What I Fix in Every AWS IAM Review](/posts/aws-iam-review/): the other nine IAM findings I check, with commands to run them on your own account
 - [Stop Using Access Keys: AWS Temporary Credentials Done Right](/posts/aws-temporary-credentials-security/): the credential model that replaces IAM user keys
 - [IAM Identity Center: Account Access Is Now Optional](/posts/iam-identity-center-account-access-optional/): a cleaner permission model for multi-account orgs
 - [AWS SCPs That Actually Work](/posts/aws-scp-best-practices/): enforce identity guardrails at the org level

@@ -129,6 +129,7 @@ Even teams that invest in least privilege often stumble on the same patterns:
 
 ## Related Reading
 
+- [What I Fix in Every AWS IAM Review](/posts/aws-iam-review/) — ten IAM findings to check, from root keys to unused roles and PassRole on `*`
 - [AWS Misconfigurations I Find in Every Security Audit](/posts/aws-security-misconfigurations-guide/) — the recurring findings across environments, including IAM
 - [IAM Access Analyzer Deep Dive](/posts/iam-access-analyzer-least-privilege/) — the detailed walkthrough of policy generation and external access findings
 - [Detect AWS IAM Privilege Escalation with CloudTrail](/posts/aws-detecting-privilege-escalation/) — what to monitor when least privilege fails

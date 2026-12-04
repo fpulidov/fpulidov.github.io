@@ -315,6 +315,7 @@ The **Suspended OU** is often overlooked — when you need to decommission an ac
 
 ## Related Resources
 
+- [What I Fix in Every AWS IAM Review](/posts/aws-iam-review/) — the account-level IAM checks that SCPs back up
 - [AWS Security Checklist 2026](/posts/aws-security-checklist-2026/) — broader security controls including SCPs
 - [How to Detect Root Account Usage](/posts/detect-root-account-usage/) — monitoring complement to the root-deny SCP
 - [IAM Users Are Dead: Modern AWS Access Control](/posts/aws-iam-users-alternatives/) — why Identity Center replaces IAM users
