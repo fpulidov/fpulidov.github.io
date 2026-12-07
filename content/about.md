@@ -26,7 +26,7 @@ Beyond writing, I take on selected consulting engagements. If your team is deali
 - **Infrastructure Automation** — Terraform and CloudFormation for IAM, Config rules, Security Hub, and Lambda/SNS/SES notification pipelines
 - **Incident Response & Forensics** — dedicated IR accounts, AVML memory acquisition via SSM, evidence chain-of-custody with S3 lifecycle policies
 - **DevSecOps Integrations** — Slack bots and scheduled Lambdas that ingest Security Hub findings, correlate authorship via AWS Config, and route alerts to the right owner
-- **ISO 27001 Compliance** — AWS-native controls, automated remediation, and monitoring aligned to ISO 27001:2023
+- **ISO 27001 Compliance** — AWS-native controls, automated remediation, and monitoring aligned to ISO 27001:2022
 
 ## The Hidden Port
 
