@@ -16,6 +16,8 @@ Every CNAPP vendor and consultancy has an "ISO 27001 for AWS" checklist. They're
 
 I've prepared an AWS environment for a real ISO 27001 audit, and I'm currently preparing another client for PCI-DSS. The pattern of what auditors actually request — versus what the checklist templates imply — is remarkably consistent. Here's what you'll be asked for, how to prepare the evidence, and where I've seen teams get caught off guard.
 
+If your customers are asking for a SOC 2 report instead, most of the AWS evidence is the same. [SOC 2 on AWS](/posts/soc-2-aws/) maps it to the Trust Services Criteria.
+
 ---
 
 ## Why Framework Templates Underprepare You
@@ -187,6 +189,7 @@ If you're facing an audit within the next 6 months and the checklist above surfa
 
 ## Related Reading
 
+- [SOC 2 on AWS: The Technical Controls and the Evidence Auditors Ask For](/posts/soc-2-aws/) — the same evidence mapped to SOC 2, plus change management and Type II sampling
 - [AWS Misconfigurations I Find in Every Security Audit](/posts/aws-security-misconfigurations-guide/) — the recurring technical findings across environments
 - [AWS Security Checklist: 30-Minute Account Review](/posts/aws-security-checklist-2026/) — quick baseline check you can run before an audit
 - [CloudTrail Log Analysis: How to Find Who Did What](/posts/aws-cloudtrail-log-analysis/) — Athena queries useful for retroactive investigation write-ups

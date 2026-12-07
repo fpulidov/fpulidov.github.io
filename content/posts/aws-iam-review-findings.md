@@ -353,6 +353,7 @@ Running these checks tells you where you stand. It doesn't tell you *why* an acc
 ---
 
 **Related guides:**
+- [SOC 2 on AWS: The Technical Controls and the Evidence Auditors Ask For](/posts/soc-2-aws/)
 - [Stop Using IAM Users: What to Use Instead & How to Migrate](/posts/aws-iam-users-alternatives/)
 - [AWS IAM Permission Boundaries: The Sandbox Pattern That Actually Works](/posts/aws-iam-permission-boundaries/)
 - [Automate IAM Least Privilege with Access Analyzer & Terraform](/posts/iam-access-analyzer-least-privilege/)

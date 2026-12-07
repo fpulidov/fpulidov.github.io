@@ -365,3 +365,4 @@ I wrote up a real incident investigation where I reverse-engineered a full phish
 - [Enforcing Least Privilege in AWS IAM](/posts/aws-enforcing-least-privilege/) — use CloudTrail data to scope down the policies these queries audit
 - [AWS Security Checklist: 30-Minute Account Review](/posts/aws-security-checklist-2026/) — baseline controls including CloudTrail verification
 - [IAM Users Are Dead](/posts/aws-iam-users-alternatives/) — why the `CreateUser` query above should eventually return zero results
+- [SOC 2 on AWS: The Technical Controls and the Evidence Auditors Ask For](/posts/soc-2-aws/) — uses this Athena table to prove production changes went through the pipeline
