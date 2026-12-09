@@ -90,4 +90,4 @@ Two free ways to get something useful first:
 - **GuardDuty cost review.** Send me last month's GuardDuty usage breakdown (a screenshot is fine) and I'll tell you what to trim. **[Email me for a cost review](mailto:javier@thehiddenport.dev?subject=GuardDuty%20cost%20review)**.
 - **Credential exposure check.** I'll check whether your team's passwords or session cookies are already circulating in breach data and infostealer logs. **[Get the free exposure check](/monitoring/free-exposure-check/)**.
 
-Or run a check yourself: the [30-minute AWS security checklist](/posts/aws-security-checklist-2026/) is a quick self-audit you can do today.
+Or run a check yourself: the [30-minute AWS security checklist](/posts/aws-security-checklist-2026/) is a quick self-audit you can do today. For one finding a month like that, [get the newsletter](/newsletter/).

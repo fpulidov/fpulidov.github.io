@@ -1,12 +1,15 @@
 <div class="subscribe-footer">
+  <a href="/newsletter/" class="linktext-xs text-gray-500 hover:text-primary" data-cta="footer">Newsletter</a>
+  &middot;
   <a href="/disclaimer/" class="linktext-xs text-gray-500 hover:text-primary">Disclaimer</a>
 </div>
 
-<!-- Newsletter popup, kept off the monitoring funnel so it doesn't sit on top of the free-check CTAs.
+<!-- Newsletter popup, kept off the monitoring funnel so it doesn't sit on top of the free-check CTAs,
+     and off /newsletter/, which already has the form.
      Decided client-side: PaperMod renders the footer with partialCached, so a per-page template check isn't reliable. -->
 <script>
 (function () {
-  if (/^\/monitoring(?:\/|$)/.test(window.location.pathname)) return;
+  if (/^\/(?:monitoring|newsletter)(?:\/|$)/.test(window.location.pathname)) return;
   var s = document.createElement('script');
   s.async = true;
   s.src = 'https://eocampaign1.com/form/fbc81a40-4aea-11f0-aff3-45842a94a714.js';
@@ -69,6 +72,12 @@
         cta_location: loc,
         page_path: window.location.pathname
       });
+    } else if (href === '#subscribe' || /\/newsletter\/?(?:[?#]|$)/.test(href)) {
+      // Nudge toward the newsletter (mid-post box, footer link, consulting page).
+      track('newsletter_cta_click', {
+        cta_location: loc,
+        page_path: window.location.pathname
+      });
     } else if (/\/consulting\/?(?:[?#]|$)/.test(href)) {
       // Mid-funnel — a post CTA sending the reader to the consulting page.
       track('consulting_cta_click', {
@@ -76,6 +85,18 @@
         page_path: window.location.pathname
       });
     }
+  }, true);
+
+  // Newsletter sign-up: the EmailOctopus form is injected by its own script, so listen at the document.
+  document.addEventListener('submit', function (e) {
+    var form = e.target;
+    if (!form || !form.closest) return;
+    var box = form.closest('.subscribe-cta');
+    if (!box && !/emailoctopus/i.test((form.className || '') + ' ' + (form.action || ''))) return;
+    track('newsletter_signup_submit', {
+      cta_location: box && box.classList.contains('newsletter-page-form') ? 'newsletter-page' : 'post-end',
+      page_path: window.location.pathname
+    });
   }, true);
 
   // People whose mailto doesn't open a mail app copy the address instead

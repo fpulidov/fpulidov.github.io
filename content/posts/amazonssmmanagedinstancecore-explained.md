@@ -177,6 +177,8 @@ Only relevant if you're joining instances to an AWS Managed Microsoft AD domain.
 
 ---
 
+{{< newsletter-box >}}
+
 ## When to Use It As-Is
 
 The managed policy is fine for:

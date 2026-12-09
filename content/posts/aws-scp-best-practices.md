@@ -206,6 +206,8 @@ Simple but important — don't let anyone detach an account from your org:
 
 ---
 
+{{< newsletter-box >}}
+
 ## The Break-Glass Pattern
 
 Every SCP strategy needs an escape hatch. If you lock things down too tightly and something breaks in production at 2 AM, you need a way to act fast without dismantling your policies.

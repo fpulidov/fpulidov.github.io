@@ -101,6 +101,8 @@ If your real problem is "GuardDuty raises findings at 2 a.m. and nobody's watchi
 
 ---
 
+{{< newsletter-box >}}
+
 ## Decision Framework
 
 Skip the feature matrix. Answer these in order:

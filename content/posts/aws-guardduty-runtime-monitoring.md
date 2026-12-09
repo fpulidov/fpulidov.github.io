@@ -182,6 +182,8 @@ Key architecture points:
 
 ---
 
+{{< newsletter-box >}}
+
 ## Enabling Runtime Monitoring
 
 ### Console Setup

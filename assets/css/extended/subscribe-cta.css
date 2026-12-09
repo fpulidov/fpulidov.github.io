@@ -17,3 +17,26 @@
   color: var(--secondary);
   font-size: 0.9rem;
 }
+
+/* Short mid-post nudge that jumps to the signup box at the end of the post. */
+.newsletter-box {
+  margin: 2rem 0;
+  padding: 1rem 1.25rem;
+  border-left: 4px solid var(--primary);
+  border-radius: 4px;
+  background: var(--code-bg);
+}
+
+.newsletter-box p {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.newsletter-box a {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.newsletter-page-form {
+  margin: 1.5rem 0 2rem;
+}
