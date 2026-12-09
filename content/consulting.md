@@ -30,24 +30,24 @@ Teams usually get in touch when one of these happens:
 
 ## What I do
 
-Every engagement has a fixed scope and a fixed price, agreed before any work starts.
+Every engagement has a fixed scope and a fixed price, agreed before any work starts. Prices below are starting points in euros, excluding VAT; the exact figure depends on the number of accounts and what we find on the call.
 
-**AWS security audit** · 1–2 weeks · 1–5 accounts
+**AWS security audit** · 1–2 weeks · 1–5 accounts · from €5,000\
 A full review of account structure, IAM, network exposure, logging, detection and data protection. You get a findings report ranked by real risk, the fix for each finding, and a call to walk your team through it. *Method: [AWS Misconfigurations I Find in Every Security Audit](/posts/aws-security-misconfigurations-guide/).*
 
-**IAM review** · about 1 week
+**IAM review** · about 1 week · from €3,500\
 The ten IAM checks I run in every account, across all your accounts: root, access keys, trust policies, privilege escalation paths, unused roles, permission boundaries and alerting. You get a prioritized fix list plus the policies and Terraform to fix it. *Method: [What I Fix in Every AWS IAM Review](/posts/aws-iam-review/).*
 
-**SOC 2 and ISO 27001 readiness on AWS**
+**SOC 2 and ISO 27001 readiness on AWS** · about 3–4 weeks · from €9,500\
 Scoping which accounts are in the audit, closing the AWS-side gaps an auditor would find, and setting up evidence collection before your observation period starts. I cover the technical controls and work alongside your auditor or compliance platform. *Method: [SOC 2 on AWS](/posts/soc-2-aws/) and [ISO 27001 for AWS](/posts/iso-27001-aws-audit-prep/).*
 
-**Detection and incident response engineering**
+**Detection and incident response engineering** · quoted after the call\
 GuardDuty and Security Hub set up properly across the organization: findings routed by severity to Slack, PagerDuty or your SIEM, noise suppressed without hiding real threats, and an incident response playbook your team can actually follow. *Method: [GuardDuty setup](/posts/aws-guardduty-setup/) and [the AWS incident response guide](/posts/incident-response-aws-guide/).*
 
-**Landing zone and governance**
+**Landing zone and governance** · quoted after the call\
 A multi-account structure with Control Tower or plain AWS Organizations, secure baselines in every account, and SCP guardrails that block the dangerous actions without slowing engineering down. *Method: [AWS SCPs That Actually Work](/posts/aws-scp-best-practices/).*
 
-**Vulnerability management program**
+**Vulnerability management program** · quoted after the call\
 Building a program from scratch or fixing one that isn't working: scanning, prioritization beyond CVSS, and fix deadlines engineering will actually meet. *Method: [Vulnerability Management SLAs](/posts/vulnerability-management-sla-design/).*
 
 ## Who I work with
@@ -61,7 +61,7 @@ I don't work with large enterprises that have their own security teams. A consul
 ## How it works
 
 1. **Free 30-minute call.** [Book a slot](https://calendly.com/javier-thehiddenport/30min). You describe the situation; I ask about your accounts, your deadline and what's worrying you. You leave with my view of what to do first, whether or not you hire me.
-2. **Fixed-price proposal.** Within a couple of days you get the scope, the deliverables, the timeline and the price. You know the full cost before anything starts. No open-ended retainers unless you want one.
+2. **Fixed-price proposal.** Within a couple of days you get the scope, the deliverables, the timeline and the price, starting from the figures above. You know the full cost before anything starts. No open-ended retainers unless you want one.
 3. **The work.** Remote and async-friendly, with regular check-ins. I work in your accounts through a cross-account role with the access the scope needs, and nothing more.
 4. **Handover.** Everything I build comes with documentation and Terraform, so your team owns it after I leave.
 
