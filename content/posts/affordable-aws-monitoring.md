@@ -136,7 +136,7 @@ There's no free tier: you pay per configuration item recorded and per rule evalu
 
 * Both have a 30-day free trial — use it to see what your real bill would be before committing.
 * **GuardDuty** is priced by the volume of data it analyzes (CloudTrail events, VPC flow logs, DNS logs, plus any protection plans you enable), so it scales with account activity, not with how many findings it raises.
-* **Security Hub** is priced by the security checks it runs and the findings it ingests — disable standards and controls you don't need to keep it down.
+* **Security Hub** is priced per resource under its Essentials plan (EC2 instances, Lambda functions, container images and IAM identities count) — your EC2 count drives the bill, so check AWS's cost estimator before enabling it everywhere.
 * Use with EventBridge to auto-respond only to **High/Medium** severity.
 
 ---

@@ -117,7 +117,7 @@ For consultants running security reviews, the dual-response format is useful for
 
 ## Cost
 
-No additional cost beyond your existing Security Hub subscription. The MCP app is free to install and use. You pay for Security Hub's per-finding pricing as usual, but the MCP layer adds nothing on top.
+No additional cost beyond your existing Security Hub subscription. The MCP app is free to install and use. You pay for Security Hub as usual, but the MCP layer adds nothing on top.
 
 ---
 

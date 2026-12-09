@@ -91,7 +91,7 @@ These are **configuration problems** — things that are wrong right now, not ac
 | **Requires other services** | No | Yes (AWS Config) |
 | **Compliance scoring** | No | Yes (CIS, FSBP, PCI, NIST) |
 | **Cross-service aggregation** | No | Yes |
-| **Cost model** | Per event volume analyzed | Per check per account/region + finding ingestion |
+| **Cost model** | Per event volume analyzed | Per resource unit (Essentials plan); checks and findings unlimited |
 
 ---
 
@@ -225,6 +225,7 @@ Most teams answer yes to all three.
 - [AWS GuardDuty Setup: Route Findings to Slack & Your SIEM in 10 Minutes](/posts/aws-guardduty-setup/) — step-by-step GuardDuty deployment with EventBridge and Terraform
 - [AWS Security Monitoring Without the Enterprise Price Tag](/posts/affordable-aws-security-monitoring/) — build a full monitoring stack on a small budget
 - [AWS Misconfigurations I Find in Every Security Audit](/posts/aws-security-misconfigurations-guide/) — the findings Security Hub catches automatically
+- [AWS CSPM Tools Compared](/posts/aws-cspm-tools/) — Security Hub against Prowler, Steampipe, Cloud Custodian and the CNAPP platforms, with real pricing
 - [AWS Security Checklist: 30-Minute Account Review](/posts/aws-security-checklist-2026/) — run through all critical controls in one pass
 - [Secrets Manager Now Sends Events to EventBridge](/posts/aws-secrets-manager-eventbridge-notifications/) — set up secret rotation alerts using the same EventBridge pattern
 - [GuardDuty Runtime Monitoring for EC2, EKS & ECS](/posts/aws-guardduty-runtime-monitoring/) — add runtime-layer threat detection on top of GuardDuty's managed findings

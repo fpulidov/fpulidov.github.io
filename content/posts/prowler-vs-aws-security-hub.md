@@ -117,7 +117,7 @@ The honest cost story:
 
 **Prowler (open source):** free software. You pay for compute time to run it, storage for the output, and whatever your engineering time is worth to maintain the scheduling and output routing. For a scan that takes 10 minutes on a Fargate container, the direct cost is sub-dollar per run.
 
-**Security Hub:** priced per check per account per month, plus ingested finding events. Published AWS pricing is around three-tenths of a cent per security check per account per month, with volume discounts. For a small single-account environment this is modest; for a 20-account Organization running all security standards it adds up to a meaningful line item. Check the current AWS pricing page for the actual numbers — they change — and model it against your account count and the standards you plan to enable.
+**Security Hub:** AWS has moved Security Hub from per-check to per-resource pricing. The Essentials plan charges per resource unit per month (EC2 instances, Lambda functions, ECR images and IAM identities count; everything else is included), with unlimited checks and finding ingestion, and it bundles Inspector vulnerability scanning. Your EC2 count drives the bill, so model it in AWS's cost estimator. [AWS CSPM Tools Compared](/posts/aws-cspm-tools/) has a worked example for a ten-account organization.
 
 **Prowler Pro / Cloud:** per cloud account/subscription-based pricing on the managed SaaS. Pricing is published but check their site for the current structure.
 
@@ -165,3 +165,4 @@ The tool-selection question is a feature-matrix exercise. The architecture quest
 - [AWS Security Checklist: 30-Minute Account Review](/posts/aws-security-checklist-2026/) — the manual equivalent of a Prowler scan
 - [Vulnerability Scanner Architecture](/posts/vulnerability-scanner-architecture/) — how a dedicated scanner surface fits alongside CSPM tools in a mature program
 - [GuardDuty Alternatives: AWS Threat Detection Tools Compared](/posts/aws-guardduty-alternatives/) — the threat-detection equivalent of this posture-tool comparison
+- [AWS CSPM Tools Compared](/posts/aws-cspm-tools/) — the wider field: Steampipe, Cloud Custodian, Prowler Cloud and the CNAPP platforms, with pricing
