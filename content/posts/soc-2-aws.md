@@ -14,7 +14,7 @@ canonicalURL: "https://thehiddenport.dev/posts/soc-2-aws/"
 enable_comments: true
 ---
 
-SOC 2 usually arrives the same way for a small SaaS company: an enterprise prospect sends a security questionnaire, the questionnaire asks for a SOC 2 report, and the deal stalls until you have one. Then someone has to work out what SOC 2 means for an AWS environment that was built for shipping features, not for audits.
+SOC 2 usually arrives the same way for a small SaaS company: an enterprise prospect sends a [security questionnaire](/posts/aws-security-questionnaire/), the questionnaire asks for a SOC 2 report, and the deal stalls until you have one. Then someone has to work out what SOC 2 means for an AWS environment that was built for shipping features, not for audits.
 
 Most "SOC 2 on AWS" guides answer that with a list of AWS services. That isn't what the auditor tests. The auditor tests whether your controls **operated** over a period, and they do it by sampling: pick five people who joined, show me their access was approved; pick five who left, show me their access was removed; pick ten production changes, show me each was reviewed. The AWS work is building controls that produce that proof as a side effect.
 
@@ -291,6 +291,7 @@ Whatever you use, the evidence that still needs a person (access reviews, alert 
 
 **Related guides:**
 - [ISO 27001 for AWS: What Auditors Actually Ask For](/posts/iso-27001-aws-audit-prep/)
+- [How to Answer a Customer Security Questionnaire When You Run on AWS](/posts/aws-security-questionnaire/)
 - [What I Fix in Every AWS IAM Review](/posts/aws-iam-review/)
 - [CloudTrail Log Analysis: How to Find Who Did What](/posts/aws-cloudtrail-log-analysis/)
 - [AWS SCPs That Actually Work](/posts/aws-scp-best-practices/)

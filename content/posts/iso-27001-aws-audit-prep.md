@@ -190,6 +190,7 @@ If you're facing an audit within the next 6 months and the checklist above surfa
 ## Related Reading
 
 - [SOC 2 on AWS: The Technical Controls and the Evidence Auditors Ask For](/posts/soc-2-aws/) — the same evidence mapped to SOC 2, plus change management and Type II sampling
+- [How to Answer a Customer Security Questionnaire When You Run on AWS](/posts/aws-security-questionnaire/) — the same controls, answered for a customer instead of an auditor
 - [AWS Misconfigurations I Find in Every Security Audit](/posts/aws-security-misconfigurations-guide/) — the recurring technical findings across environments
 - [AWS Security Checklist: 30-Minute Account Review](/posts/aws-security-checklist-2026/) — quick baseline check you can run before an audit
 - [CloudTrail Log Analysis: How to Find Who Did What](/posts/aws-cloudtrail-log-analysis/) — Athena queries useful for retroactive investigation write-ups
