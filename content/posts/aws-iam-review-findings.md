@@ -360,4 +360,5 @@ Running these checks tells you where you stand. It doesn't tell you *why* an acc
 - [AWS SCPs That Actually Work](/posts/aws-scp-best-practices/)
 - [Leaked AWS Credentials: How Access Keys End Up for Sale](/posts/leaked-aws-credentials/)
 - [AWS Misconfigurations I Find in Every Security Audit](/posts/aws-security-misconfigurations-guide/)
+- [AWS Security Audit: What It Covers, How Long It Takes and What It Costs](/posts/aws-security-audit/)
 - [Detect AWS IAM Privilege Escalation with CloudTrail](/posts/aws-detecting-privilege-escalation/)

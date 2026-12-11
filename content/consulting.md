@@ -33,7 +33,7 @@ Teams usually get in touch when one of these happens:
 Every engagement has a fixed scope and a fixed price, agreed before any work starts. Prices below are starting points in euros, excluding VAT; the exact figure depends on the number of accounts and what we find on the call.
 
 **AWS security audit** · 1–2 weeks · 1–5 accounts · from €5,000\
-A full review of account structure, IAM, network exposure, logging, detection and data protection. You get a findings report ranked by real risk, the fix for each finding, and a call to walk your team through it. *Method: [AWS Misconfigurations I Find in Every Security Audit](/posts/aws-security-misconfigurations-guide/).*
+A full review of account structure, IAM, network exposure, logging, detection and data protection. You get a findings report ranked by real risk, the fix for each finding, and a call to walk your team through it. *Method: [AWS Misconfigurations I Find in Every Security Audit](/posts/aws-security-misconfigurations-guide/). What the audit involves, step by step: [AWS Security Audit: What It Covers and What It Costs](/posts/aws-security-audit/).*
 
 **IAM review** · about 1 week · from €3,500\
 The ten IAM checks I run in every account, across all your accounts: root, access keys, trust policies, privilege escalation paths, unused roles, permission boundaries and alerting. You get a prioritized fix list plus the policies and Terraform to fix it. *Method: [What I Fix in Every AWS IAM Review](/posts/aws-iam-review/).*

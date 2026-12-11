@@ -175,6 +175,7 @@ Misconfigurations like these are often easy to fix—but also easy to miss.
 By tackling these five areas, you significantly reduce the likelihood of breaches, increase visibility, and build a security-first cloud foundation.
 
 **Related guides:**
+- [AWS Security Audit: What It Covers, How Long It Takes and What It Costs](/posts/aws-security-audit/) — what a full audit involves, from access to report
 - [What I Fix in Every AWS IAM Review](/posts/aws-iam-review/) — the IAM part of the audit in depth: ten findings and how to check each one
 - [IDOR in AWS APIs: Real Examples from Bug Bounty & How to Fix Them](/posts/aws-preventing-idor/) — another class of misconfiguration that's easy to miss in APIs
 - [AWS Security Checklist: 30-Minute Account Review](/posts/aws-security-checklist-2026/) — run through all critical controls in one pass

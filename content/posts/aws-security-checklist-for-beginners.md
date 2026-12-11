@@ -240,6 +240,7 @@ Security isn't a project — it's a recurring process. The controls you verified
 
 ## Related Reading
 
+- [AWS Security Audit: What It Covers and What It Costs](/posts/aws-security-audit/) — when the 30-minute check isn't enough
 - [AWS Misconfigurations I Find in Every Security Audit](/posts/aws-security-misconfigurations-guide/) — the full breakdown of what this checklist catches
 - [AWS SCPs That Actually Work](/posts/aws-scp-best-practices/) — org-level guardrails that enforce these controls automatically
 - [CloudTrail Log Analysis: How to Find Who Did What](/posts/aws-cloudtrail-log-analysis/) — investigate when a checklist item gets violated
