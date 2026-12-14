@@ -8,7 +8,7 @@ ShowToc: false
 url: "/consulting/"
 ---
 
-I'm **Javier Pulido**, an AWS security consultant based in Sevilla, Spain. I work remotely with startups and small engineering teams that run on AWS and don't have a cloud security engineer of their own.
+I'm **Javier Pulido**, an AWS security consultant based in Spain. I work remotely with startups and small engineering teams across Europe, the US and the UAE that run on AWS and don't have a cloud security engineer of their own.
 
 Teams usually get in touch when one of these happens:
 
@@ -21,12 +21,25 @@ Teams usually get in touch when one of these happens:
 >
 > **[Book a slot on Calendly →](https://calendly.com/javier-thehiddenport/30min)** &nbsp;·&nbsp; or email [javier@thehiddenport.dev](mailto:javier@thehiddenport.dev)
 
-## Why work with me
+## What I've done in-house
 
-- **AWS Certified Security – Specialty**, and day-to-day work building and securing multi-account AWS environments with Terraform, Identity Center and continuous monitoring.
-- **Audit preparation from the inside.** I've prepared an AWS environment for a real ISO 27001 audit and worked on PCI DSS preparation, so I know what auditors ask for, not just what the frameworks say.
-- **Real incident response.** I've handled live incidents, like the [phishing and business email compromise case written up here](/posts/real-world-phishing-incident-response/).
-- **You can see how I work before you call.** Every service below links to a guide on this site that shows the method. What I do for clients is the same work, done in your accounts and finished.
+I don't name the companies I've worked for, but this is the work.
+
+**At a B2B security software company** (about 250 people, two years), whose customers included banks, healthcare providers, defence and government, I was the security engineer responsible for the entire AWS infrastructure:
+
+- **Took the company through ISO 27001 certification on the AWS side.** About six months of preparation. I collected all the evidence for AWS security, infrastructure and secure development, and defended it in front of the auditor. The company was certified.
+- **Security tooling across about 15 AWS accounts.** GuardDuty and Security Hub in every account, with a dedicated security account as delegated administrator, findings sent to the SIEM, and detection rules that cut alert noise drastically.
+- **Admin access cut from about 15 people to 5,** with every admin login monitored and audited.
+- **SCP guardrails I wrote and maintained:** blocking unused services, IAM user creation and the disabling of security tools, and enforcing encryption.
+- **Everything as code.** Every change to AWS, including the security baseline, went through Terraform.
+- **Incident response and disaster recovery:** handling live security incidents and running DR exercises.
+
+**In my current role:**
+
+- **Built an automated vulnerability management program from scratch,** taking the company from no visibility to fix deadlines met consistently. *How it works: [the vulnerability management series](/posts/why-vulnerability-management-programs-fail/).*
+- **Leading PCI DSS preparation** for a tightly scoped AWS and GitHub environment: policies, evidence collection and audit readiness.
+
+**AWS Certified Security – Specialty** and **eJPTv2**. Every service below links to a guide on this site that shows the method, so you can see how I work before you call.
 
 ## What I do
 
@@ -79,9 +92,9 @@ I take a small number of engagements at a time so each one gets proper depth. If
 - Your rough AWS footprint (number of accounts, main services)
 - Any deadline you're working against (audit date, customer deadline, launch)
 
-I reply within 48 hours. I'm on CET/CEST and happy to fit other time zones for the call.
+I reply within 48 hours. I'm on CET/CEST, which overlaps with Gulf working hours and US East Coast mornings.
 
-> **¿Buscas un consultor de seguridad AWS en España?** Trabajo con empresas en toda Europa desde Sevilla, en español e inglés. [Reserva una llamada gratuita](https://calendly.com/javier-thehiddenport/30min).
+> **¿Buscas un consultor de seguridad AWS en España?** Trabajo con empresas en toda Europa desde España, en español e inglés. [Reserva una llamada gratuita](https://calendly.com/javier-thehiddenport/30min).
 
 ## Not ready for a call?
 
