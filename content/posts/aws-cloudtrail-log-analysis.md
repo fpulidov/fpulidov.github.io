@@ -356,6 +356,8 @@ I wrote up a real incident investigation where I reverse-engineered a full phish
 
 ---
 
+> **Want CloudTrail turned into detections you can trust?** Detection and incident response engineering sets up the alerts that actually matter — escalation attempts, disabled logging, suspicious API calls — routed to the right people without drowning your team in noise. Not sure where your gaps are? An AWS security audit checks your logging and detection first. [See the details and book a free 30-minute call](/consulting/).
+
 ## Related Reading
 
 - [Detecting Privilege Escalation in AWS with CloudTrail and EventBridge](/posts/aws-detecting-privilege-escalation/) — automated detection for IAM escalation patterns

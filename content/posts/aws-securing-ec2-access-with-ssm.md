@@ -198,6 +198,8 @@ For the full troubleshooting reference, see [AWS Systems Manager Troubleshooting
 
 ---
 
+> **Want SSH gone and Session Manager done right across your fleet?** An AWS security audit checks how every instance is reached — open SSH ports, key pairs, instance profiles and Session Manager permissions — and an IAM review tightens who can start a session. Fixed price agreed up front, with a ranked report and the fix for every finding. [See the details and book a free 30-minute call](/consulting/).
+
 ## Related Reading
 
 - [AmazonSSMManagedInstanceCore Explained](/posts/amazonssmmanagedinstancecore-iam-policy-explained/) — what the SSM policy actually grants and how to scope it down

@@ -362,6 +362,8 @@ Incident response in AWS comes down to three things: detecting quickly, containi
 
 Build your detection stack, pre-create your isolation security group, and automate the high-confidence responses. When the alert fires, you want to execute a playbook — not design one.
 
+> **Want these playbooks ready before you need them?** Detection and incident response engineering covers GuardDuty and Security Hub routed to the right people, plus an incident response playbook your team can follow — detection, containment, evidence — so the alert triggers a plan, not a scramble. [See how I work and book a free 30-minute call](/consulting/).
+
 **Related resources:**
 - [I Investigated a Real Phishing Attack — Here's the Full Kill Chain](/posts/real-world-phishing-incident-response/) — a real spearphishing incident walkthrough with forensic analysis and lessons learned
 - [AWS Incident Response Guide for Small Security Teams](/posts/incident-response-aws-guide/)

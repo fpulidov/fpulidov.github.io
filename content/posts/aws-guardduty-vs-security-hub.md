@@ -221,6 +221,8 @@ Most teams answer yes to all three.
 
 ---
 
+> **Not sure which to turn on, or how to make the findings land?** Deciding what to enable and wiring it into a workflow your team actually follows — routing, triage, realistic SLAs — is the kind of work I do with small security teams, as a focused engagement or part of a full AWS security audit. [See the details and book a free 30-minute call](/consulting/).
+
 **Related guides:**
 - [AWS GuardDuty Setup: Route Findings to Slack & Your SIEM in 10 Minutes](/posts/aws-guardduty-setup/) — step-by-step GuardDuty deployment with EventBridge and Terraform
 - [AWS Security Monitoring Without the Enterprise Price Tag](/posts/affordable-aws-security-monitoring/) — build a full monitoring stack on a small budget

@@ -104,6 +104,8 @@ If you stick to short lifespans, minimal permissions, solid monitoring, and tigh
 
 If not, they’ll become just another attack surface.
 
+> **Want your temporary-credential setup reviewed before it becomes that attack surface?** Checking role trust policies, session lifetimes and federation for the gaps that turn STS into a liability is part of a focused IAM review or a full AWS security audit — fixed price, agreed up front. [See the details and book a free 30-minute call](/consulting/).
+
 **Related guides:**
 - [IAM Users Are Dead: Modern AWS Access Control for 2026](/posts/aws-iam-users-alternatives/)
 - [IAM Least Privilege in AWS: Access Analyzer Guide](/posts/iam-access-analyzer-least-privilege/)

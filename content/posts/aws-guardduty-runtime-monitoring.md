@@ -417,6 +417,8 @@ The agent requires kernel 5.4+ for full eBPF tracing support. Older Amazon Linux
 
 ---
 
+> **Want GuardDuty set up so the findings actually get acted on?** Wiring runtime and threat detection into a workflow your team follows — routing, triage, realistic SLAs — is the kind of work I do with small security teams, as a focused engagement or part of a full AWS security audit. Fixed price agreed up front, with a walkthrough call when it's done. [See the details and book a free 30-minute call](/consulting/).
+
 **Related guides:**
 - [AWS GuardDuty Setup: Route Findings to Slack & Your SIEM in 10 Minutes](/posts/aws-guardduty-setup/) — the foundation: enable GuardDuty and wire up alerts
 - [GuardDuty vs Security Hub: What Each Does and When You Need Both](/posts/aws-guardduty-vs-security-hub/) — where Runtime Monitoring findings end up

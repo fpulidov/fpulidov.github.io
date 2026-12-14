@@ -163,6 +163,8 @@ You can reduce noise by:
 
 ---
 
+> **Want escalation paths closed and the alerts in place?** An IAM review finds the privilege escalation paths in your accounts and gives you the policies and Terraform to close them, plus alerting on the ones that matter. Detection and incident response engineering tunes those alerts so they fire on the right events and nothing else. Fixed price, agreed up front. [See the details and book a free 30-minute call](/consulting/).
+
 ## Related Reading
 
 - [IAM Least Privilege in AWS: Access Analyzer Guide](/posts/iam-access-analyzer-least-privilege/) — tighten the permissions these detections are watching for

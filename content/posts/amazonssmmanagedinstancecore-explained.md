@@ -364,6 +364,8 @@ All three must be **Interface** type endpoints (not Gateway). Their security gro
 
 ---
 
+> **Want your IAM policies scoped properly, not just working?** Getting least privilege right across roles, instance profiles and SSM access is exactly what I do in a focused IAM review or a full AWS security audit — fixed price agreed up front, and a ranked report with the fix for every finding. [See the details and book a free 30-minute call](/consulting/).
+
 ## Related Reading
 
 - [AWS Session Manager Setup: Replace SSH with Zero Inbound Ports](/posts/aws-securing-ec2-access-with-ssm/) — the full setup guide this policy enables

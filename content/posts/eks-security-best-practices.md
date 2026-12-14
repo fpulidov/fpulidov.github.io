@@ -361,6 +361,8 @@ EKS security is about layers. No single control protects you, but combining IAM 
 
 Start with the critical items — IRSA, RBAC audit, audit logging, and pod security standards. Then work your way down the list. Each control you add reduces your attack surface and makes incident response faster when something does happen.
 
+> **Want the AWS side of your clusters checked?** An AWS security audit covers what surrounds EKS — IRSA and node roles, public endpoint exposure, control plane audit logging and detection — with a ranked report and the fix for every finding. If you also need in-cluster RBAC and pod security reviewed, we can scope that on the call. Fixed price, agreed up front. [See the details and book a free 30-minute call](/consulting/).
+
 **Related guides:**
 - [EKS Security: Monitoring, Audit Logs & Runtime Detection](/posts/eks-security-monitoring/)
 - [IAM Least Privilege in AWS: Access Analyzer Guide](/posts/iam-access-analyzer-least-privilege/)

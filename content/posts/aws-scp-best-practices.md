@@ -315,6 +315,8 @@ The **Suspended OU** is often overlooked — when you need to decommission an ac
 
 ---
 
+> **Want your org guardrails set up without locking yourself out?** Writing SCPs that are restrictive enough to matter, with break-glass paths that actually work, is part of landing zone and governance work: OU structure, secure baselines in every account, and guardrails tested before they reach production. [See the details and book a free 30-minute call](/consulting/).
+
 ## Related Resources
 
 - [What I Fix in Every AWS IAM Review](/posts/aws-iam-review/) — the account-level IAM checks that SCPs back up
