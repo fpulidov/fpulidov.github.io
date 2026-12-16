@@ -5,9 +5,9 @@ draft: false
 description: "GuardDuty bills by volume — CloudTrail events, flow and DNS logs, S3 data events, vCPUs — not by how much security you get. What each line costs in 2026, a worked monthly example, and the levers that actually lower the bill."
 summary: "A practical breakdown of Amazon GuardDuty pricing in 2026: every billing dimension and tier, a worked example for a typical AWS environment, how to find what's driving your bill, and the cost levers that work (including the Runtime Monitoring flow-log offset) without switching off detection you need."
 slug: "aws-guardduty-pricing"
-lastmod: 2026-11-30
+lastmod: 2026-12-16
 tags: ["AWS", "GuardDuty", "Cost Optimization", "Threat Detection", "Security Monitoring"]
-keywords: ["aws guardduty pricing", "guardduty pricing", "guardduty cost", "aws guardduty price", "guardduty cost optimization", "reduce guardduty cost", "is guardduty expensive", "guardduty runtime monitoring pricing"]
+keywords: ["aws guardduty pricing", "guardduty pricing", "guardduty cost", "aws guardduty price", "guardduty cost optimization", "reduce guardduty cost", "is guardduty expensive", "guardduty runtime monitoring pricing", "guardduty malware protection for s3 pricing", "guardduty rds protection pricing", "how much does guardduty cost"]
 categories: ["AWS Security"]
 author: "Javier Pulido"
 canonicalURL: "https://thehiddenport.dev/posts/aws-guardduty-pricing/"
@@ -20,7 +20,7 @@ The reason is how it's priced. GuardDuty doesn't charge for how much protection 
 
 This post covers what each billing line costs in 2026, a worked example, how to find what's actually driving *your* bill, and the levers that cut it without turning off detection you need.
 
-*Prices below are US East (N. Virginia), from the [GuardDuty pricing page](https://aws.amazon.com/guardduty/pricing/) as of November 2026. Other regions differ slightly; the structure is the same.*
+*Prices below are US East (N. Virginia), from the [GuardDuty pricing page](https://aws.amazon.com/guardduty/pricing/) checked in December 2026. Other regions differ slightly; the structure is the same.*
 
 ---
 
@@ -32,18 +32,35 @@ This post covers what each billing line costs in 2026, a worked example, how to 
 | **VPC Flow Logs + DNS query logs** | Network and DNS traffic GuardDuty analyzes | $1.00/GB (first 500 GB), $0.50/GB (next 2,000 GB), $0.25/GB after that, lower again above 10 TB |
 | **S3 Protection** | S3 data events (GetObject, PutObject, …) | $0.80 per million (first 500M), $0.40 per million after that, lower again at very high volume |
 | **EKS Protection** | Kubernetes audit log events | $1.60 per million (first 100M), $0.80 per million (next 100M), lower after |
-| **Runtime Monitoring** | vCPUs running the GuardDuty agent (EC2, EKS, ECS/Fargate) | $1.50 per vCPU/month (first 500), $0.75 (next 4,500), $0.25 after |
+| **Runtime Monitoring** | vCPUs running the GuardDuty agent (EC2, EKS, ECS/Fargate) | $1.50 per vCPU/month (first 500), $0.75 (next 4,500), lower above 5,000 |
 | **Malware Protection — EC2** | GB of EBS data scanned | $0.03 per GB scanned (plus short-lived snapshot storage at EBS rates) |
-| **Malware Protection — S3** | New objects scanned in protected buckets | $0.09 per GB scanned + $0.215 per 1,000 objects |
+| **Malware Protection — S3** | New objects scanned in protected buckets | $0.09 per GB scanned + $0.215 per 1,000 objects (free tier: 1 GB and 1,000 objects a month) |
 | **Malware Protection — AWS Backup** | Backup data scanned | $0.05 per GB |
 | **RDS Protection** | vCPUs (or Aurora Serverless ACUs) monitored | $1.00/vCPU/month for login activity; $3.00/vCPU/month for data activity; $0.25/ACU for Serverless v2 login activity |
-| **Lambda Protection** | Network activity from Lambda functions | Billed per GB, like flow logs |
+| **Lambda Protection** | VPC Flow Logs from Lambda functions | $1.00/GB (first 500 GB), like flow logs |
+| **AI Protection** | CloudTrail data events from AI workloads | $1.00/GB (first 500 GB) |
 
 Three things worth knowing up front:
 
 - **There's a 30-day free trial** per account and region — and a fresh 30-day trial for each protection plan you haven't enabled before. Use it: the console shows what you'd be paying, which beats any estimate.
 - **The volume discounts are per account, per region.** Spread across many accounts, each one starts at the top tier again.
 - **You don't pay CloudTrail, VPC Flow Logs, or Route 53 for GuardDuty's copies.** GuardDuty reads its own independent stream of these logs; you don't need to enable (or pay for) them separately for GuardDuty to work. The GuardDuty analysis charge is the only one.
+
+---
+
+## How much does GuardDuty cost per month?
+
+It depends almost entirely on how much data your accounts produce. Three typical sizes, with the foundational plan plus the protection plans most teams turn on:
+
+| Environment | What's in it | Monthly cost |
+|---|---|---|
+| **Small startup account** | A handful of instances, light traffic: 2M API events, 20 GB flow/DNS logs, 5M S3 events | **≈ $32** |
+| **Mid-size production account** | A few dozen EC2 instances, one EKS cluster, an analytics bucket, two RDS databases | **≈ $1,160** (breakdown below) |
+| **Large platform account** | 100M API events, 3 TB flow/DNS logs, 1B S3 events, 200M EKS audit events, 800 vCPUs with Runtime Monitoring, six RDS instances | **≈ $3,900** |
+
+The large example adds up as: management events $400, flow and DNS logs $1,625, S3 data events $600, EKS audit logs $240, Runtime Monitoring $975, RDS login activity $48 and a few malware scans $15. Before any of the cost levers below.
+
+A sandbox or dormant account with almost no activity costs a few dollars, often under $5. That's why there's no good reason to leave GuardDuty off in any account.
 
 ---
 
@@ -64,6 +81,70 @@ Three things worth knowing up front:
 **RDS Protection.** Login-activity monitoring is cheap; data-activity monitoring costs three times as much per vCPU. Worth deciding per database rather than enabling everywhere by default.
 
 **Extended Threat Detection** — the attack-sequence findings that correlate signals across IAM, S3, EKS, EC2 and ECS — is included at no extra cost.
+
+---
+
+## GuardDuty Runtime Monitoring pricing
+
+Runtime Monitoring is priced per vCPU per month, with the same rate for EC2 instances, EKS nodes and ECS tasks (including Fargate):
+
+| vCPUs covered per month | Price per vCPU |
+|---|---|
+| First 500 | $1.50 |
+| Next 4,500 | $0.75 |
+| Above 5,000 | Lower again |
+
+It's prorated by how long the agent runs, so autoscaled nodes that live for a few hours cost a fraction of a full month. AWS's own examples:
+
+- **Small EKS cluster:** 4 nodes, 16 vCPUs → 16 × $1.50 = **$24/month**
+- **Larger EKS cluster:** 800 vCPUs → 500 × $1.50 + 300 × $0.75 = **$975/month**
+- **ECS on Fargate:** 100 tasks, 600 vCPUs → 500 × $1.50 + 100 × $0.75 = **$825/month**
+
+**When it pays for itself.** While the agent is active on an EC2 instance, GuardDuty doesn't charge for that instance's VPC Flow Log analysis. Covering an instance costs $1.50 per vCPU; its flow logs cost $0.50–$1.00 per GB. So any instance producing more than roughly **1.5–3 GB of flow logs per vCPU per month** is cheaper *with* the agent than without it. NAT instances, proxies, Kafka brokers and data-processing nodes usually clear that easily. The [Runtime Monitoring guide](/posts/aws-guardduty-runtime-monitoring/) covers the setup.
+
+---
+
+## Malware Protection pricing
+
+GuardDuty has three malware scanning features, each priced differently.
+
+**Malware Protection for S3** scans new objects uploaded to the buckets you choose:
+
+- $0.09 per GB scanned (cut from $0.60 in February 2025)
+- $0.215 per 1,000 objects evaluated
+- Free tier: 1 GB and 1,000 objects a month, per account and region. No time limit.
+- S3 API calls for the scans are billed separately at normal S3 rates.
+
+AWS's example: 4,000 uploads totalling 350 GB → 350 × $0.09 + 4 × $0.215 = **$32.36/month**.
+
+Watch the object count, not only the size. A bucket receiving 100,000 small files a month (200 GB total) costs $18 for the data and $21.50 for the objects: with small files, the per-object charge is the bigger half. That's another reason to protect only the buckets that receive files from users, partners or the internet.
+
+**Malware Protection for EC2** scans EBS volumes when GuardDuty finds signs of malware on an instance, or when you start a scan yourself:
+
+- $0.03 per GB scanned, plus the short-lived EBS snapshots at normal EBS rates
+- Volumes over 2 TB aren't scanned
+- AWS's example: 540.75 GB scanned → **$16.22**
+
+Because GuardDuty-initiated scans only run after a suspicious finding, this line is small in most accounts.
+
+**Malware Protection for AWS Backup** scans backups for malware before you restore them:
+
+- $0.05 per GB scanned, with no free tier
+- AWS's example: a 1,250 GB full scan ($62.50) plus a 275 GB incremental scan ($13.75) → **$76.25**
+
+---
+
+## RDS Protection pricing
+
+RDS Protection watches database logins, and optionally data access, for Aurora and RDS:
+
+| What's monitored | Price |
+|---|---|
+| Login activity, provisioned instances | $1.00 per vCPU per month |
+| Data activity, provisioned instances (requires login activity) | $3.00 per vCPU per month |
+| Login activity, Aurora Serverless v2 | $0.25 per ACU per month |
+
+AWS's examples: three 4-vCPU instances cost **$12/month** for login monitoring, or **$48/month** with data activity added. Login monitoring catches brute force and logins from unusual places, cheaply. Pay for data activity on the databases where unusual data access would be a reportable incident.
 
 ---
 
@@ -129,6 +210,22 @@ The practical upshot: the cost drivers above don't change — flow-log volume an
 For almost every AWS account: yes. It's the cheapest way to get detection for the incidents that actually happen in AWS — stolen access keys, crypto-mining, data exfiltration, compromised instances talking to known-bad infrastructure. The bill only gets large when your *traffic* is large, and then the levers above usually take a third or more off it without losing coverage.
 
 The mistake isn't paying for GuardDuty. It's paying for it without ever looking at the Usage page.
+
+---
+
+## FAQ
+
+**Is GuardDuty free?**
+No, but it has a 30-day free trial per account and region, plus a new 30-day trial for each protection plan you haven't used before. During the trial the Usage page shows what you'd be paying. Malware Protection for S3 also has a small permanent free tier.
+
+**How much does GuardDuty cost per account?**
+From a few dollars a month for a quiet account to thousands for a busy data platform. It scales with API events, network traffic, S3 activity and covered vCPUs, not with the number of accounts. Volume discounts apply per account and region, so many small accounts each pay the top-tier rate.
+
+**Does turning on GuardDuty increase my CloudTrail or VPC Flow Logs bill?**
+No. GuardDuty reads its own copy of those logs. You don't need to enable CloudTrail, VPC Flow Logs or DNS logging for it, and you don't pay for them twice.
+
+**Is Runtime Monitoring worth the extra cost?**
+For EKS and ECS, yes: it's the only way GuardDuty sees what happens inside containers. On busy EC2 instances it can lower the total bill, because covered instances stop paying for flow-log analysis.
 
 ---
 
