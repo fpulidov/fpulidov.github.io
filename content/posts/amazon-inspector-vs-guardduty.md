@@ -154,7 +154,7 @@ Even with both on, there are gaps worth knowing about:
 - **They don't compete.** The apparent overlaps (agents, snapshots, containers, Lambda) are two different views of the same resources.
 - **Turn on GuardDuty first**, add Inspector when you have instances or images to patch, and compare standalone pricing against the Security Hub plans with your own numbers.
 
-If you're deciding how these fit into a broader detection and vulnerability program — what to enable, how to route findings, what SLAs are realistic for your team — that's the kind of work I do with small security teams. The setup takes an afternoon; making the findings actually get acted on is the part that takes thought. If you'd rather have that mapped out with you, [see how I work and book a free 30-minute call](/consulting/).
+If you're deciding how these fit into a broader detection and vulnerability program — what to enable, how to route findings, what SLAs are realistic for your team — that's what my detection and incident response engineering work covers. The setup takes an afternoon; making the findings actually get acted on is the part that takes thought. If you'd rather have that mapped out with you, [see how I work and book a free 30-minute call](/consulting/).
 
 ---
 

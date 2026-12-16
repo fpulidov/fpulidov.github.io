@@ -138,6 +138,8 @@ If you're starting audit prep today, the practical stack is:
 - **AWS Config conformance packs** for framework-aligned rule sets — AWS's recommended path, though it's explicit that they aren't a one-to-one replacement for Audit Manager frameworks (there's no SOC 2 or GDPR pack, for example).
 - **A compliance-automation platform** (Vanta, Drata, and similar) if you need SOC 2-style evidence collection, policies, and auditor workflows in one place.
 
+[AWS Audit Manager vs Security Hub](/posts/aws-audit-manager-vs-security-hub/) has the full comparison, what Audit Manager's maintenance mode means if you already use it, and a framework-by-framework table of what replaces it.
+
 For what auditors actually ask to see, [ISO 27001 for AWS: What Auditors Actually Ask For](/posts/iso-27001-aws-audit-prep/) covers it control by control.
 
 ---
@@ -221,7 +223,7 @@ Most teams answer yes to all three.
 
 ---
 
-> **Not sure which to turn on, or how to make the findings land?** Deciding what to enable and wiring it into a workflow your team actually follows — routing, triage, realistic SLAs — is the kind of work I do with small security teams, as a focused engagement or part of a full AWS security audit. [See the details and book a free 30-minute call](/consulting/).
+> **Not sure which to turn on, or how to make the findings land?** Deciding what to enable and wiring it into a workflow your team actually follows — routing, triage, realistic SLAs — is what detection and incident response engineering covers, either on its own or as part of a full AWS security audit. [See the details and book a free 30-minute call](/consulting/).
 
 **Related guides:**
 - [AWS GuardDuty Setup: Route Findings to Slack & Your SIEM in 10 Minutes](/posts/aws-guardduty-setup/) — step-by-step GuardDuty deployment with EventBridge and Terraform

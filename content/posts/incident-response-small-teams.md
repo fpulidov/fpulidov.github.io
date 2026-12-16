@@ -162,7 +162,7 @@ Stops public exposure without touching the instance itself. Useful when you need
 **3. Stop instance.**
 Only as a last resort. You lose memory (and often, the most valuable forensic evidence). Do this only if the instance is actively causing harm and you can't contain it via network isolation fast enough.
 
-**For IAM compromise**, isolation is different: attach a `Deny *` policy to the principal, disable the access key, and revoke active STS sessions. The [scenarios post](/posts/aws-incident-response-scenarios/#scenario-1-compromised-iam-credentials) covers this in detail.
+**For IAM compromise**, isolation is different: attach a `Deny *` policy to the principal, disable the access key, and revoke active STS sessions. The [scenarios post](/posts/aws-incident-response-scenarios/#scenario-1-compromised-iam-access-keys) covers this in detail.
 
 ---
 
