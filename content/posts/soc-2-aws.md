@@ -285,7 +285,7 @@ Whatever you use, the evidence that still needs a person (access reviews, alert 
 - [ ] Backups copied to a separate account; restore test documented
 - [ ] Evidence collected on a schedule, with an owner for each manual item
 
-> **Facing a SOC 2 and not sure where your AWS setup stands?** The AWS side of SOC 2 is the part I help small teams with: scoping the accounts, closing the gaps an auditor would find, and setting up evidence collection before the observation period starts. [Book a free 30-minute call](/consulting/) and we'll go through where you are and what to fix first.
+> **Facing a SOC 2 and not sure where your AWS setup stands?** The AWS side of SOC 2 is what SOC 2 readiness covers: scoping the accounts, closing the gaps an auditor would find, and setting up evidence collection before the observation period starts. [Book a free 30-minute call](/consulting/) and we'll go through where you are and what to fix first.
 
 ---
 

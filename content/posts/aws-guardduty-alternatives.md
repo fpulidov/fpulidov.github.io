@@ -83,7 +83,7 @@ This is the commercial heavyweight category, and where real GuardDuty *replaceme
 - **Wiz** — agentless CNAPP with a strong runtime/CDR story (Wiz Defend). Dominant in the multi-cloud enterprise segment; priced accordingly.
 - **Orca** — agentless CNAPP with cloud detection and response, similar positioning to Wiz.
 - **Sysdig Secure** — built on Falco, so it's the commercial, managed version of the open-source runtime story, with strong container/Kubernetes depth. Can ingest GuardDuty.
-- **CrowdStrike Falcon Cloud Security** — frequently ranked the top GuardDuty alternative on review sites, extending CrowdStrike's endpoint heritage into the cloud. Strong if you already run Falcon.
+- **CrowdStrike Falcon Cloud Security** — frequently ranked the top GuardDuty alternative on review sites, extending CrowdStrike's endpoint heritage into the cloud. Strong if you already run Falcon. [GuardDuty vs CrowdStrike Falcon](/posts/guardduty-vs-crowdstrike/) compares the two layer by layer, including lateral movement inside a VPC.
 - **Fortinet Lacework FortiCNAPP** — the former Lacework, acquired by Fortinet (GA as FortiCNAPP in late 2024). Anomaly-based CDR across AWS, GCP, Azure, Kubernetes, and Linux/Windows. Notably, *on AWS it can pull in GuardDuty findings* for added context — a concrete example of "alternative that ingests the thing it supposedly replaces."
 - **Microsoft Defender for Cloud** — the natural pick if your center of gravity is Azure and AWS is secondary; gives you one console across both.
 

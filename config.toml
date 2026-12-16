@@ -45,9 +45,9 @@ theme = "PaperMod"
   [params.homeInfoParams]
     Title = "AWS Security, from the practitioner's side"
     Content = """
-Hi, I'm Javier — an independent AWS security consultant. I help teams audit their AWS environments, deploy detection pipelines, harden IAM, and prepare for ISO 27001 audits.
+Hi, I'm Javier — an independent AWS security consultant. The work I offer: AWS security audits, detection pipelines, IAM hardening and ISO 27001 readiness.
 
-This site is where I write about the same work. Practical guides, real audit findings, and the tools I use day to day.
+This site is where I write about the same work. Practical guides, what I've learned running AWS security in-house, and the tools I use day to day.
 
 **Need hands-on help?** [Book a free 30-min call →](/consulting/)
 """
