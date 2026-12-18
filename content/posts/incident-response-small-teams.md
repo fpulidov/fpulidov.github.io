@@ -1,9 +1,9 @@
 ---
 title: "AWS Incident Response Guide: The Framework for Cloud-Native IR (2026)"
 date: 2025-05-04
-lastmod: 2026-07-26
+lastmod: 2026-12-18
 tags: ["aws", "incident-response", "cloud-security", "forensics", "ssm", "security-hub"]
-keywords: ["aws incident response guide", "aws incident response framework", "cloud incident response process", "aws ir maturity", "incident response tabletop aws", "aws ir process", "small team incident response", "aws forensics"]
+keywords: ["aws incident response guide", "aws incident response framework", "cloud incident response process", "aws ir maturity", "incident response tabletop aws", "aws ir process", "small team incident response", "aws forensics", "aws incident response playbook", "aws security incident response", "aws incident response plan", "aws first responder checklist"]
 categories: ["Cloud Security", "Guides"]
 description: "Most small teams write an IR plan and never test it. Here's the framework for cloud-native AWS incident response — from preparation and forensics to tabletop exercises that expose the gaps."
 summary: "The full framework for AWS incident response — why cloud IR is fundamentally different, how to build maturity progressively, and how to actually test your plan with tabletop exercises."
@@ -14,118 +14,145 @@ canonicalURL: "https://thehiddenport.dev/posts/incident-response-aws-guide/"
 enable_comments: true
 ---
 
-> **Last updated:** 2026-07-26 — expanded analysis phase, added IR maturity progression, added tabletop exercise section, sharpened cloud-vs-traditional IR framing.
+Most incident response guides were written for a datacenter. They assume you can walk to a rack, pull a cable and image a disk. In AWS you can't do any of that. Containment is an API call, evidence can be deleted by an Auto Scaling group 90 seconds after the alert, and the attacker is usually holding a stolen credential, not sitting on your network.
 
-Most incident response guides read like they were written for a datacenter in 2010. They assume you can walk to a rack, pull a cable, image a disk. In AWS, none of that applies.
+This guide is a framework for small teams building incident response in AWS from scratch: what to set up first, what the first responder does in the first 15 minutes, and how to isolate, collect evidence, analyze and recover without destroying what you need. It also covers how to test the plan with tabletop exercises, which is where most plans turn out to be broken.
 
-This guide is the framework I recommend for teams building incident response from scratch in AWS — what to think about, in what order, and where the cloud-specific gotchas live. It's the *why* and *how to structure it* piece. For ready-to-use templates and Terraform automation, see the [AWS Incident Response Toolkit](/posts/aws-ir-toolkit/). For step-by-step containment on specific incidents, see [AWS Incident Response: 5 Scenarios](/posts/aws-incident-response-scenarios/).
-
----
-
-## Why Cloud IR Is Fundamentally Different
-
-Traditional incident response evolved around physical assets and network perimeters. Cloud IR breaks most of those assumptions:
-
-**No physical isolation.** You can't unplug a cable. Containment happens through API calls — security group modifications, IAM policy detachments, EBS snapshots. If your responders don't have the right IAM permissions pre-provisioned, containment stalls while someone hunts for admin credentials at 2am.
-
-**Ephemeral evidence.** An EC2 instance under Auto Scaling can be terminated and replaced automatically — taking your evidence with it. If GuardDuty flags an instance and the ASG replaces it 90 seconds later, the disk and memory you needed are gone unless you snapshotted first.
-
-**Distributed logs.** In traditional IR, you might collect logs from a handful of servers. In AWS, evidence is scattered across CloudTrail, VPC Flow Logs, GuardDuty findings, Security Hub, ALB access logs, S3 server access logs, WAF logs, and application logs in CloudWatch. Each has its own retention window and query interface.
-
-**Identity is the perimeter.** Compromised IAM credentials are the #1 attack vector, not network intrusion. Your IR playbook needs to treat "an IAM principal did something suspicious" as the primary incident type, not a footnote.
-
-**Everything is API-driven.** Every containment action is a Terraform-able API call — which means it can be automated end-to-end. Teams that treat IR as manual runbooks are leaving a huge lever on the table.
-
-Once you accept these differences, the structure of a good IR process changes. Everything below is designed for cloud-native workloads, not adapted from an on-prem playbook.
+For ready-to-use templates and Terraform, see the [AWS Incident Response Toolkit](/posts/aws-ir-toolkit/). For containment steps per incident type, see [AWS Incident Response: 5 Scenarios](/posts/aws-incident-response-scenarios/).
 
 ---
 
-## IR Maturity Progression: What to Build When
+## Why cloud IR is different
 
-Small teams often try to build the "complete" IR program on day one — dedicated forensic accounts, automated evidence collection, hot standby responders. Then they burn out before shipping anything usable. Build in stages:
+**No physical isolation.** You can't unplug a cable. Containment happens through API calls: security group changes, IAM policy changes, snapshots. If responders don't have those permissions ready, containment stalls while someone hunts for admin credentials at 2am.
+
+**Evidence disappears on its own.** An instance in an Auto Scaling group can be terminated and replaced automatically, taking its disk and memory with it. If you don't stop that first, you lose the evidence before you look at it.
+
+**Logs are scattered.** Evidence lives in CloudTrail, VPC Flow Logs, GuardDuty findings, load balancer logs, S3 access logs, WAF logs, DNS logs and application logs in CloudWatch. Each has its own retention and its own way to query it.
+
+**Identity is the perimeter.** Most AWS incidents start with a credential: a leaked access key, a stolen session, an over-permissioned role abused from a compromised workload. Your playbook should treat "an IAM principal did something it shouldn't" as the main incident type, not an edge case.
+
+**Everything is an API.** Every containment step can be scripted and tested in advance. Teams that only have a written runbook are leaving their biggest advantage unused.
+
+---
+
+## First responder checklist: the first 15 minutes
+
+Whoever gets paged first does this, in this order, before deep investigation. The goal is to stop the damage without destroying evidence.
+
+1. **Open a case and a channel.** Give the incident an ID (`IR-2026-042`), open a dedicated chat channel and write down the time. Every command you run from now on goes in that channel.
+2. **Read the finding, not just the title.** Note the resource, the principal, the source IP, the Region and the first and last seen times.
+3. **Check whether it's you.** A deploy, a scanner like Prowler, a new team member or a backup job explains a lot of alerts. Ask in the team channel before you escalate. If you can't rule it out in five minutes, treat it as real.
+4. **Find out what the principal did.** CloudTrail event history keeps 90 days of management events in each Region, even without a trail:
+
+    ```bash
+    aws cloudtrail lookup-events \
+      --lookup-attributes AttributeKey=AccessKeyId,AttributeValue=AKIA... \
+      --start-time 2026-12-17T00:00:00Z \
+      --query 'Events[].[EventTime, EventName, EventSource]' --output table
+    ```
+
+    Run it in each Region the finding mentions. Look for IAM changes, new access keys, new roles and `AssumeRole` calls: those tell you whether the attacker has already created a second way in.
+
+5. **Contain the identity.** For a leaked access key, deactivate it (don't delete it, you'll want it for the investigation):
+
+    ```bash
+    aws iam update-access-key --user-name <user> --access-key-id AKIA... --status Inactive
+    ```
+
+    For a role, use **Revoke active sessions** in the IAM console. It attaches an inline policy named `AWSRevokeOlderSessions` that denies everything to sessions issued before that moment, using the `aws:TokenIssueTime` condition key. It doesn't work on service-linked roles, and roles from IAM Identity Center permission sets are revoked from Identity Center instead.
+
+6. **Contain the workload**, if an instance is involved, using the isolation steps below. Protect it from Auto Scaling first.
+7. **Decide who else needs to know.** If customer data might be involved, legal and leadership need to hear it now, not after the investigation. For a personal data breach under GDPR, the clock for notifying the regulator is generally 72 hours from when you become aware of it.
+
+Write down what you did and when. That log is your timeline for the post-mortem and, if it comes to that, for the regulator.
+
+---
+
+## IR maturity: what to build when
+
+Small teams often try to build the complete program on day one: dedicated forensic accounts, automated evidence collection, a 24/7 rota. Then they burn out before anything is usable. Build in stages.
 
 ### Month 1 — The Bare Minimum
 
-- CloudTrail enabled in all regions, sending to an S3 bucket in a separate account (or at minimum with Object Lock)
-- GuardDuty enabled in all regions
-- One EventBridge rule that fires HIGH/CRITICAL GuardDuty findings to Slack or email
-- A one-page written response process — who does what, whose phone rings, where the runbook lives
-- Root account MFA on a physical key stored in a safe
+- CloudTrail enabled in all Regions, logging to an S3 bucket in a separate account (or at least with Object Lock)
+- GuardDuty enabled in all Regions
+- One EventBridge rule that sends HIGH and CRITICAL GuardDuty findings to Slack, email or your pager
+- A one-page response process: who gets paged, who decides, where the runbook lives
+- Root user MFA on a hardware key, or root credentials removed from member accounts with centralized root access if you use AWS Organizations
+- The first responder checklist above, printed or pinned where on-call can find it
 
-That's it. If you have this, you can respond to an incident. Slowly, imperfectly, but you can respond.
+If you have this, you can respond to an incident. Slowly and imperfectly, but you can.
 
 ### Month 3 — Making It Work Under Pressure
 
-- Security Hub aggregating findings with AWS Foundational Security Best Practices standard
-- Pre-provisioned IAM role for IR with permissions to snapshot volumes, isolate instances, and read logs across accounts
-- SSM Session Manager enabled everywhere (so you can shell into a compromised instance without SSH)
-- The [IR toolkit's notification pipeline](/posts/aws-ir-toolkit/) deployed so alerts land in the right channel with severity filtering
-- First tabletop exercise run (see below) — usually reveals 3-5 things missing that seemed obvious
+- Security Hub CSPM running the AWS Foundational Security Best Practices standard, so you know your posture before an incident, not during it
+- A pre-provisioned IR role in every account (see below)
+- SSM Agent working on every instance, so you can run commands on a compromised instance without SSH
+- The quarantine security group and evidence bucket created and tested
+- The [IR toolkit's notification pipeline](/posts/aws-ir-toolkit/) deployed so alerts land in the right channel by severity
+- Your first tabletop exercise (see below), which usually surfaces three to five gaps that seemed obvious afterwards
 
 ### Month 6+ — Scaling and Automation
 
-- Dedicated IR AWS account (or hardened region) for evidence storage
-- Automated evidence collection Lambda — triggered by high-severity findings, snapshots the volume + captures memory via AVML
-- Runtime detection with [GuardDuty Runtime Monitoring](/posts/aws-guardduty-runtime-monitoring/) for EKS/EC2 workloads
-- SIEM ingestion of GuardDuty + CloudTrail (Wazuh if budget-constrained, Splunk/Datadog otherwise)
-- Quarterly tabletop cadence with rotating scenarios
+- A dedicated IR account for evidence storage and analysis
+- Automated evidence collection triggered by high-severity findings: protect from termination, snapshot volumes, capture memory
+- Runtime detection with [GuardDuty Runtime Monitoring](/posts/aws-guardduty-runtime-monitoring/) for EKS, ECS and EC2
+- GuardDuty and CloudTrail in a SIEM (Wazuh on a budget, a commercial SIEM otherwise)
+- Quarterly tabletops with rotating scenarios
 
-Trying to skip stages usually fails. A team without CloudTrail in all regions doesn't need SOAR automation — they need CloudTrail in all regions.
+Skipping stages usually fails. A team without CloudTrail in every Region doesn't need automated response. It needs CloudTrail in every Region.
 
 ---
 
 ## Phase 1: Preparation
 
-### The Account Structure Decision
+### Where evidence lives
 
-Where you store evidence and run analysis is the first architectural decision. Three viable options, ranked by security:
+Where you store evidence and run analysis is the first design decision. Three options, from best to worst:
 
-**Option A — Dedicated IR account (best).**
-A separate AWS account within your Organization used exclusively for storing forensic snapshots, memory dumps, and running analysis. Access limited to security engineers via cross-account roles. Compromised workloads can't tamper with evidence because they're in a different account.
+**Option A — Dedicated IR account (best).** A separate account in your organization used only for forensic snapshots, memory captures and analysis instances. Security engineers reach it through cross-account roles. An attacker with admin in a production account can't touch evidence in another account.
 
-Use when: you have 3+ AWS accounts and use AWS Organizations. Adding one more account is trivial.
+Use it when you already use AWS Organizations. Adding one more account is cheap.
 
-**Option B — Locked-down region (workable).**
-One AWS region reserved for IR, protected by an SCP that denies access to anyone except the IR role. All evidence goes there. Analysis instances launched only in that region.
+**Option B — Locked-down Region (workable).** One Region reserved for IR, protected by an SCP that denies everyone except the IR role. Not as clean as a separate account, but it makes it harder for an attacker with production credentials to reach the evidence. Remember that SCPs don't apply to the management account.
 
-Use when: you're on a single account and can't add another. It's not as clean as separation, but SCPs make it materially harder for an attacker with compromised prod credentials to reach evidence.
+**Option C — Same account, same Region (better than nothing).** A dedicated evidence bucket with Object Lock in Compliance mode and its own KMS key. Use it only until you can do A.
 
-**Option C — Same account, same region (not great, but sometimes reality).**
-Evidence stored in a dedicated S3 bucket with Object Lock in Compliance mode. IAM policies keep the responder role out of production workloads and vice versa.
+### Pre-provision what you'll need under pressure
 
-Use when: you have zero organizational buy-in for account/region separation. It's better than nothing. Fix it in month 6.
+Nobody remembers where the memory capture tool is or which role can take snapshots at 2am. Set these up in advance and test them:
 
-### Pre-Provision the Tools You'll Need Under Pressure
+- **IR role** in every account, assumable only from the security account with MFA. It needs to read logs (`cloudtrail:LookupEvents`, read access to the CloudTrail and VPC Flow Logs buckets, `logs:StartQuery` and `logs:GetQueryResults`), contain (`ec2:ModifyNetworkInterfaceAttribute`, `ec2:ModifyInstanceAttribute`, `autoscaling:DetachInstances`, `iam:UpdateAccessKey`, `iam:PutRolePolicy`), collect (`ec2:CreateSnapshot`, `ec2:CreateVolume`, `ec2:AttachVolume`, `ec2:ModifySnapshotAttribute`, `ssm:SendCommand`) and write to the evidence bucket. Don't use `AdministratorAccess` for IR: it'll be the first thing your post-mortem questions.
+- **Quarantine security group** in every VPC, with no inbound rules and only one outbound rule: HTTPS to the security group of your Systems Manager VPC endpoints (`ssm`, `ssmmessages`, `ec2messages`). Without that, Run Command and Session Manager stop working the moment you isolate the instance, and you can't capture memory.
+- **AVML** ([Microsoft's Linux memory capture tool](https://github.com/microsoft/avml)) as a static binary in your base AMIs or in a bucket the IR role can read. It needs no kernel module and writes LiME-format captures.
+- **Forensic analysis AMI** with Volatility 3, its Linux symbol tables, and your log tools, launched only in the IR account and terminated after each case.
+- **Evidence bucket** with versioning and Object Lock in Compliance mode, encrypted with a customer managed KMS key that only the IR role can use.
+- **Customer managed KMS key for EBS** that you can share with the IR account. Snapshots encrypted with the AWS managed `aws/ebs` key can't be shared with another account, so you'd have to re-encrypt them mid-incident.
 
-The mistake I see most: teams that plan to "figure it out when it happens." Under pressure, nobody remembers where the AVML binary is or which role has snapshot permissions. Pre-provision:
-
-- **AVML** — bake into your base AMIs, or store in a private S3 bucket that the IR role can pull from
-- **Isolation security group** — a pre-created SG named `sg-quarantine` that allows no ingress and only egress to your log-forwarding endpoints
-- **IR IAM role** — permissions for `ec2:CreateSnapshot`, `ec2:ModifyNetworkInterfaceAttribute`, `ssm:SendCommand`, `s3:PutObject` on the evidence bucket, `logs:*` read on CloudTrail. Never attach `AdministratorAccess` even for IR — you'll regret it in the post-mortem.
-- **Forensic AMI** — an EC2 AMI with Volatility, Plaso, log analysis tools pre-installed. Destroy after each investigation to guarantee a clean environment next time.
-- **Evidence S3 bucket** — Object Lock in Compliance mode, KMS-encrypted with a key only the IR role can decrypt, versioning enabled.
-
-For the full checklist and Terraform to deploy this, see the [AWS IR Toolkit](/posts/aws-ir-toolkit/).
+The [AWS IR Toolkit](/posts/aws-ir-toolkit/) has the checklist and Terraform for the notification side.
 
 ---
 
-## Phase 2: Detection & Triage
+## Phase 2: Detection and triage
 
-The goal isn't to detect everything — it's to detect the things that actually matter, with low enough noise that your team acts on them.
+The goal isn't to detect everything. It's to detect what matters with little enough noise that people act on it.
 
-### Data Sources and What They Actually Tell You
+### What each source tells you
 
-- **GuardDuty** — anomalous behavior (unusual API calls, connections to known bad IPs, cryptocurrency mining). High signal-to-noise, low volume.
-- **Security Hub** — compliance and configuration state. Higher volume; use for posture, not real-time incidents.
-- **CloudTrail** — every API call. Not a detection source on its own; the correlation layer when you're investigating.
-- **VPC Flow Logs** — network-level activity. Useful for scoping lateral movement after an incident. Rarely useful for initial detection.
-- **DNS logs (Route 53 Resolver)** — DGA domains, DNS tunneling. Underused; enable it.
+| Source | What it's good for | Use it for |
+|---|---|---|
+| GuardDuty | Threat findings: credential misuse, crypto mining, malicious IPs, runtime threats | Paging |
+| GuardDuty Extended Threat Detection | Multi-step attack sequences, always rated Critical | Paging, top priority |
+| Security Hub CSPM | Configuration and compliance posture | A review queue, not pages |
+| CloudTrail | Every API call | Investigation and scoping |
+| VPC Flow Logs | Network connections | Scoping lateral movement and exfiltration |
+| Route 53 Resolver query logs | DNS lookups, including tunneling and malicious domains | Investigation; underused |
+| Amazon Detective | Graphs of related activity around a finding | Speeding up investigation |
 
-### Severity Filtering That Actually Works
+### Severity filtering that works
 
-The default GuardDuty output includes low-severity noise (informational findings, sample findings, expected activity from your own automation). If you page for every finding, your team stops reading pages within a week.
-
-Filter aggressively at the EventBridge layer:
+GuardDuty severities are Low (1.0–3.9), Medium (4.0–6.9), High (7.0–8.9) and Critical (9.0–10.0). If you page on everything, the team stops reading pages within a week. Filter at the EventBridge rule:
 
 ```json
 {
@@ -137,18 +164,44 @@ Filter aggressively at the EventBridge layer:
 }
 ```
 
-Severity 7+ = HIGH and CRITICAL only. Everything else goes to a review queue (Slack channel, ticket), not to pages.
+That pages on High and Critical only. Send Medium to a channel or ticket queue someone reviews daily, and suppress known-good activity with GuardDuty suppression rules rather than by ignoring the channel.
 
-For step-by-step containment commands per incident type, see [AWS Incident Response: 5 Scenarios](/posts/aws-incident-response-scenarios/).
+### Should you use AWS Security Incident Response?
+
+AWS sells a managed service called **AWS Security Incident Response**. It triages threat findings from GuardDuty and from third-party tools through Security Hub, engages you only when something needs action, and gives you 24/7 access to AWS's incident response engineers. It doesn't generate findings itself, so you still need GuardDuty. At the time of writing it's priced per finding ingested, with the first 10,000 findings a month free, and included with Enterprise Support. Check the [pricing page](https://aws.amazon.com/security-incident-response/pricing/) for current rates.
+
+For a small team without anyone on call for security, it's worth a look. It doesn't replace knowing your own environment: someone on your side still decides what to isolate and when.
 
 ---
 
 ## Phase 3: Isolation
 
-Three isolation approaches, ordered by preference:
+### Protect the instance from Auto Scaling first
 
-**1. Security group swap (preferred).**
-Replace the instance's security groups with `sg-quarantine`. The instance stays running (preserving memory), stops accepting new connections, and can only reach your log-forwarding endpoints. No reboot required.
+If the instance is in an Auto Scaling group, a failed health check after isolation gets it terminated and replaced, with your evidence. Detach it first and turn on termination protection:
+
+```bash
+# The group launches a clean replacement; the detached instance keeps running
+aws autoscaling detach-instances \
+  --instance-ids i-xxxx \
+  --auto-scaling-group-name prod-api \
+  --no-should-decrement-desired-capacity
+
+aws ec2 modify-instance-attribute --instance-id i-xxxx --disable-api-termination
+```
+
+Also make sure its volumes won't be deleted if someone terminates it anyway:
+
+```bash
+aws ec2 modify-instance-attribute --instance-id i-xxxx \
+  --block-device-mappings '[{"DeviceName":"/dev/xvda","Ebs":{"DeleteOnTermination":false}}]'
+```
+
+Use the instance's real device names from `describe-instances`.
+
+### Swap the security groups, and know its limit
+
+Replace the instance's security groups with the quarantine group. The instance keeps running, so memory is preserved:
 
 ```bash
 aws ec2 modify-network-interface-attribute \
@@ -156,229 +209,227 @@ aws ec2 modify-network-interface-attribute \
   --groups sg-quarantine
 ```
 
-**2. Detach from load balancer / target group.**
-Stops public exposure without touching the instance itself. Useful when you need to preserve the exact runtime state before further action.
+The catch: **changing security groups doesn't cut connections that are already open.** AWS tracks connections, and tracked connections aren't interrupted when the rule that allowed them goes away. An attacker with an open reverse shell keeps it. You have two ways to cut existing connections:
 
-**3. Stop instance.**
-Only as a last resort. You lose memory (and often, the most valuable forensic evidence). Do this only if the instance is actively causing harm and you can't contain it via network isolation fast enough.
+- **A network ACL** on the subnet that denies the traffic. This breaks existing connections immediately, but affects every instance in the subnet, so it's often too blunt for production.
+- **The two-step swap.** First move the instance to a security group that allows all traffic in and out from `0.0.0.0/0` (and `::/0` if you use IPv6). Connections allowed by such rules aren't tracked. Then swap to the quarantine group: untracked flows stop as soon as the rule that allowed them is removed. The instance is wide open for a few seconds, so script both calls together. Some traffic is always tracked whatever the rules say (for example, traffic through a NAT gateway or a Network Load Balancer), so test this in your own VPC before you rely on it.
 
-**For IAM compromise**, isolation is different: attach a `Deny *` policy to the principal, disable the access key, and revoke active STS sessions. The [scenarios post](/posts/aws-incident-response-scenarios/#scenario-1-compromised-iam-access-keys) covers this in detail.
+### Other options
+
+**Remove it from the load balancer.** Stops public exposure without touching the instance. Detaching from the Auto Scaling group usually does this for you.
+
+**Stop the instance.** Last resort only. You lose memory, which is often the most valuable evidence. Do it only if the instance is causing active harm and network isolation isn't working.
+
+**For IAM compromise**, isolation means deactivating keys, revoking sessions and, if needed, attaching a deny-all policy to the principal. The [scenarios post](/posts/aws-incident-response-scenarios/#scenario-1-compromised-iam-access-keys) covers this step by step.
 
 ---
 
-## Phase 4: Evidence Collection
+## Phase 4: Evidence collection
 
-Once isolated, capture evidence before anything changes. Order matters — memory volatile, disk persistent, logs already exist.
+Collect in order of volatility: memory first, then disk. Logs already exist, as long as you set up retention beforehand.
 
-### Memory First
+### Memory first
 
-Memory contains active processes, network connections, decrypted secrets, and injected code that never touched disk. Capture it before you stop the instance:
+Memory holds running processes, open connections, decrypted secrets and code that never touched disk. Don't write the capture to the instance's own root volume: that overwrites free space that may hold deleted attacker files. Attach a fresh, empty volume and write there:
+
+```bash
+aws ec2 create-volume --availability-zone eu-west-1a --size 32 --volume-type gp3 \
+  --tag-specifications 'ResourceType=volume,Tags=[{Key=CaseId,Value=IR-2026-042}]'
+aws ec2 attach-volume --volume-id vol-evidence --instance-id i-xxxx --device /dev/sdf
+```
+
+Size it larger than the instance's RAM. Then run AVML through Run Command (the device name inside the instance may differ, such as `/dev/nvme1n1`; check with `lsblk` first):
 
 ```bash
 aws ssm send-command \
-  --document-name "AWS-RunShellScript" \
-  --targets "Key=instanceIds,Values=i-xxxx" \
-  --parameters commands=["sudo /opt/avml/avml /tmp/memdump.lime && \
-    aws s3 cp /tmp/memdump.lime s3://ir-evidence-bucket/<case-id>/memdump.lime"]
+  --instance-ids i-xxxx \
+  --document-name AWS-RunShellScript \
+  --comment "IR-2026-042 memory capture" \
+  --parameters 'commands=["sudo mkfs.ext4 -q /dev/nvme1n1","sudo mkdir -p /mnt/ir","sudo mount /dev/nvme1n1 /mnt/ir","sudo /opt/avml/avml /mnt/ir/memdump.lime","sha256sum /mnt/ir/memdump.lime","sudo umount /mnt/ir"]'
 ```
 
-### Disk Snapshots
+Record the hash from the command output in your case notes, then detach the volume and snapshot it. AVML won't work if the kernel's lockdown mode is enabled, so test it on your AMIs in advance.
 
-Snapshot every attached volume. Tag with case ID and timestamp so you can find them later:
+### Disk snapshots
+
+Snapshot every attached volume and tag it with the case ID:
 
 ```bash
 aws ec2 create-snapshot \
   --volume-id vol-xxxx \
   --description "IR-2026-042 evidence snapshot" \
-  --tag-specifications 'ResourceType=snapshot,Tags=[
-    {Key=CaseId,Value=IR-2026-042},
-    {Key=Evidence,Value=true},
-    {Key=CollectedAt,Value=2026-07-26T14:23:00Z}
-  ]'
+  --tag-specifications 'ResourceType=snapshot,Tags=[{Key=CaseId,Value=IR-2026-042},{Key=Evidence,Value=true}]'
 ```
 
-Copy snapshots to the IR account/region. Encrypt with the IR KMS key.
+Then share the snapshots with the IR account and copy them there. This only works if they're encrypted with a customer managed key that the IR account is allowed to use. If they're encrypted with `aws/ebs`, copy them first with `aws ec2 copy-snapshot --kms-key-id <your shareable key>`, then share the copy.
 
-### Chain of Custody in a Cloud World
+### Chain of custody in the cloud
 
-Traditional chain of custody assumes physical handoff — evidence bag, signature, locker. In cloud IR, chain of custody is:
+Traditional chain of custody means evidence bags and signatures. In AWS, most of it comes from the platform, if you set it up right:
 
-- **CloudTrail logs of the snapshot/copy operations** — proof of who created what evidence, when, from where
-- **SHA-256 hashes of the evidence artifacts** — stored separately (in your case management system, not next to the evidence)
-- **KMS key access logs** — proof of who decrypted the evidence, when
-- **S3 Object Lock retention** — proof that the evidence hasn't been tampered with since collection
-
-Every one of these is automatic if you configured the account right. That's the beauty of cloud IR when done well — chain of custody becomes an emergent property of the infrastructure, not paperwork.
+- **CloudTrail records of the snapshot, copy and share calls** show who created which evidence, when and from where
+- **SHA-256 hashes** of each artifact, stored in your case notes, not next to the evidence
+- **KMS key usage in CloudTrail** shows who decrypted the evidence and when
+- **S3 Object Lock** shows the evidence hasn't been changed or deleted since it was stored
 
 ---
 
 ## Phase 5: Analysis
 
-The phase most teams underinvest in. You can collect perfect evidence and still miss the incident if you don't know what to look for.
+You can collect perfect evidence and still miss the incident if you don't know what to look for.
 
-### Memory Analysis
+### Memory analysis
 
-Mount the memory dump with Volatility on a forensic EC2 instance:
+Analyze the capture with Volatility 3 on a forensic instance in the IR account. Volatility 3 doesn't use profiles like Volatility 2 did. For Linux it needs a symbol table (ISF file) that matches the exact kernel of the captured instance. Get it from the Volatility symbols repository or generate it, and place it under `volatility3/symbols`. This is much easier if you build symbol tables for your standard AMI kernels in advance.
 
 ```bash
-volatility -f memdump.lime --profile=LinuxUbuntu2004x64 linux_pslist
-volatility -f memdump.lime --profile=LinuxUbuntu2004x64 linux_netstat
-volatility -f memdump.lime --profile=LinuxUbuntu2004x64 linux_bash
+vol -f memdump.lime linux.pslist
+vol -f memdump.lime linux.pstree
+vol -f memdump.lime linux.bash
+vol -f memdump.lime linux.malfind
 ```
 
 What to look for:
 
-- **Unexpected processes** — a `python3` running from `/tmp` is suspicious. So is anything running out of `/dev/shm` (memory-only filesystem, often used by malware to avoid disk persistence).
-- **Suspicious network connections** — connections to non-standard ports, to IPs outside your VPC's expected traffic, or to known bad IPs from threat intel feeds.
-- **Bash history in memory** — even if the attacker deleted `.bash_history`, the recent commands live in memory until the shell exits. `linux_bash` extracts them.
+- **Unexpected processes**: a `python3` running from `/tmp`, anything running from `/dev/shm`, or a process whose parent is your web server but shouldn't be
+- **Shell history**: `linux.bash` recovers commands from memory even if the attacker deleted `.bash_history`
+- **Injected code**: `linux.malfind` flags memory regions that look like injected code
 
-### Disk Analysis
+Match suspicious process IDs against your VPC Flow Logs for the instance to see where they connected.
 
-Mount the snapshot **read-only** on a forensic instance. Never mount evidence writable — a single accidental modification breaks chain of custody.
+### Disk analysis
+
+Create a volume from the snapshot in the IR account, attach it to the forensic instance and mount it **read-only**:
 
 ```bash
 aws ec2 create-volume --snapshot-id snap-xxxx --availability-zone eu-west-1a --volume-type gp3
-# attach to forensic instance
-sudo mount -o ro,noexec,nosuid /dev/xvdf1 /mnt/evidence
+# attach it to the forensic instance, then:
+sudo mount -o ro,noexec,nosuid,noload /dev/nvme1n1p1 /mnt/evidence
 ```
 
-Focus areas:
+`noload` stops ext4 from replaying its journal, which would otherwise write to the volume even when mounted read-only. For XFS (the Amazon Linux default), use `-o ro,norecovery,nouuid` instead: `nouuid` is needed when the forensic instance was built from the same AMI and already has a filesystem with that UUID.
 
-- `/var/log/auth.log` (Linux) or Security event log (Windows) — authentication history, failed logins, privilege escalation
-- `/tmp` and `/dev/shm` — staging areas for dropped tools
-- `/etc/cron.*` and systemd timers — persistence mechanisms
-- Web server access logs — the initial exploitation vector, often
-- User home directories — `.ssh/authorized_keys` for planted access, shell history
+Focus on:
 
-### CloudTrail Analysis
+- `/var/log/auth.log` or `/var/log/secure`: logins, `sudo` use, failed attempts
+- `/tmp`, `/var/tmp` and `/dev/shm`: dropped tools
+- `/etc/cron*`, systemd units and timers: persistence
+- Web server access logs: often the initial exploitation
+- Home directories: `.ssh/authorized_keys` for planted keys, shell history
 
-The unique advantage of cloud IR: every API call is logged. Patterns that indicate compromise:
+### CloudTrail analysis
 
-- **`GetCallerIdentity` from an unusual IP** — often the first thing an attacker does after stealing credentials, to confirm they work
-- **`ConsoleLogin` events followed by IAM changes** — someone logged in and immediately started creating access keys or roles
-- **Large batches of `Describe*` / `List*` calls** — reconnaissance, mapping out what the compromised principal can access
-- **`AssumeRole` chains** — attackers pivoting through roles to escalate privilege
-- **`DeleteTrail`, `StopLogging`, `PutBucketPolicy` on logging buckets** — attempts to cover tracks. Should be near-impossible if you've configured logging correctly, but always worth checking
+Every API call is logged, which is the biggest advantage cloud IR has. Patterns that point to compromise:
 
-For step-by-step queries, see [AWS CloudTrail Log Analysis for Security](/posts/aws-cloudtrail-log-analysis/).
+- **`GetCallerIdentity` from an unusual IP**: often the first thing an attacker runs with stolen credentials
+- **`ConsoleLogin` followed quickly by IAM changes**: new access keys, new users, new roles
+- **Bursts of `Describe*`, `List*` and `Get*` calls**: reconnaissance
+- **`AssumeRole` chains**: moving between roles or accounts
+- **`StopLogging`, `DeleteTrail`, `DeleteDetector`, `PutBucketPolicy` on log buckets**: covering tracks
+- **`ScheduleKeyDeletion` or `DisableKey`**: an attacker trying to make your evidence or backups unreadable
 
-### Common False Positives
+For queries, see [AWS CloudTrail Log Analysis for Security](/posts/aws-cloudtrail-log-analysis/).
 
-Not everything unusual is malicious. Before you page the CTO, check:
+### Common false positives
 
-- **New deployment or migration** — a burst of unusual API activity might be a new service coming online
-- **Automated scanners** — Prowler, Steampipe, Wiz agents make lots of Describe calls that look like reconnaissance
-- **New team member** — someone joining might legitimately access things they've never touched before
-- **Backup or DR job** — cross-region snapshot copies can look like data exfiltration if you don't know they're scheduled
+Before you wake anyone up, rule out:
 
-The team that responds to every anomaly burns out fast. The team that ignores them all gets breached. The middle ground is documenting expected patterns so responders can quickly rule them out.
+- **Deployments and migrations**: a burst of unusual API calls from a new service
+- **Security scanners**: Prowler, Steampipe and CNAPP tools make lots of `Describe` calls that look like reconnaissance
+- **New team members**: legitimately touching things they never have before
+- **Backup and DR jobs**: cross-Region snapshot copies can look like exfiltration
 
----
-
-## Phase 6: Remediation & Lessons Learned
-
-Once the incident is contained:
-
-- **Rotate credentials** — every access key, every long-lived credential that could have been exposed. When in doubt, rotate.
-- **Find root cause** — not "the attacker got in via SSH" (that's the vector) but "we had a default security group allowing SSH from 0.0.0.0/0" (that's the cause). Fix the class of problem, not the specific instance.
-- **Rebuild, don't clean** — assume the compromised workload is untrustworthy. Terminate it, redeploy from clean code. Never trust a system after compromise, no matter how thoroughly you think you cleaned it.
-- **Blameless retro** — the person who ran the command that led to the incident is often the same person who spotted it. Blame kills the willingness to report future issues.
-- **Update the runbook** — every incident should produce at least one change to your IR process. If your post-mortem doesn't produce concrete process improvements, you're doing them wrong.
+Document these expected patterns so responders can rule them out quickly.
 
 ---
 
-## Tabletop Exercises: How to Actually Test Your IR
+## Phase 6: Recovery and lessons learned
 
-The single highest-leverage IR activity, and the one most teams skip. I've run tabletop exercises for teams that had beautifully documented IR plans on paper — and within 20 minutes of the first scenario, the whole thing fell apart. Not because the plan was bad, but because nobody had walked through it under (simulated) pressure.
+- **Rotate credentials**: every access key, secret and long-lived credential the attacker could have seen. When in doubt, rotate.
+- **Remove what the attacker created**: new users, access keys, roles, trust policy changes, Lambda functions, instances in Regions you don't use. Your CloudTrail timeline is the list.
+- **Find the root cause**: "they got in over SSH" is the vector; "a security group allowed SSH from the internet and nobody reviewed it" is the cause. Fix the class of problem.
+- **Rebuild, don't clean**: terminate the compromised workload and redeploy from known-good code and AMIs. Don't trust a system after compromise, however well you think you cleaned it.
+- **Run a blameless retro**: the person whose mistake caused the incident is often the one who noticed it. Blame stops people reporting the next one.
+- **Change the runbook**: every incident and every tabletop should change at least one thing in your process.
 
-### What a Tabletop Actually Is
+---
 
-Not a technical simulation. Not a red team exercise. Not a fire drill. A tabletop is a facilitator-led discussion where the team walks through a realistic incident scenario step by step, saying what they'd do at each moment. No systems are touched. The whole exercise takes 60-90 minutes.
+## Tabletop exercises: how to test your plan
 
-The point is not to test the technology. It's to test **the humans, the process, and the assumptions** — which is where every real incident actually breaks.
+The highest-value IR activity, and the one most teams skip. A plan that looks complete on paper often falls apart in the first 20 minutes of a walkthrough, not because it's wrong but because nobody has followed it under pressure.
 
-### The Format That Works
+### What a tabletop is
 
-- **Facilitator** — one person, ideally not on the responding team. Runs the scenario, throws in complications, keeps discussion focused. Can be you initially; rotate later.
-- **Participants** — the actual on-call responders. 3-6 people is ideal. More than that, people disengage.
-- **Observers** — engineering managers, product leads, execs. They watch, they don't speak. This exposes them to what response actually looks like and often unlocks budget for gaps.
-- **Duration** — 90 minutes. 30 for setup + scenario, 45 for walkthrough, 15 for retro.
+A tabletop is a facilitated discussion where the team walks through a realistic scenario step by step, saying what they'd do at each point. No systems are touched. It tests the people, the process and the assumptions, which is where real incidents break.
 
-### Scenarios That Reveal the Most Gaps
+### The format
 
-Start with realistic, then get harder. My starter set:
+- **Facilitator**: one person, ideally not on the responding team. Runs the scenario, adds complications, keeps it moving.
+- **Participants**: the people who would actually respond. Three to six is ideal.
+- **Observers**: managers and leadership. They watch and don't speak. Seeing a response up close often unlocks budget for the gaps.
+- **Duration**: 90 minutes. 15 to set up the scenario, 60 to walk through it, 15 for the retro.
 
-1. **Compromised IAM access key** — an engineer's key was pushed to a public GitHub repo. GuardDuty fires. What do you do first? (Reveals: who has permission to disable the key? Do you know which resources that key can access?)
-2. **Suspicious EC2 activity** — GuardDuty flags an instance mining crypto. It's a production API server. (Reveals: isolation vs. availability tradeoff, who owns the decision, whether you have snapshot procedures)
-3. **Public S3 bucket found via Have I Been Pwned** — someone external reports your bucket is public and contained customer data. (Reveals: legal/comms process, breach notification timelines, whether you know who owns the bucket)
-4. **Insider threat** — a departed employee's credentials were used yesterday. (Reveals: offboarding gaps, session revocation, audit trail literacy)
-5. **Ransomware in EKS** — pods are being encrypted, spreading between namespaces. (Reveals: whether anyone knows the network policies, backup restore process, containment for containerized workloads)
+### Scenarios that find the most gaps
 
-Change one scenario per quarter. Repeating scenarios teaches the exact scenario; varying them teaches the framework.
+1. **Leaked access key**: an engineer's key was pushed to a public GitHub repo and GuardDuty fires. Who can deactivate it? Do you know what it can access?
+2. **Crypto mining on a production server**: GuardDuty flags your main API instance. Isolate it and lose availability, or wait? Who decides? Does the instance survive its Auto Scaling group?
+3. **Public bucket reported by a stranger**: a security researcher emails you that a bucket is public and holds customer data. Who owns the bucket? Who decides on notification, and is the 72-hour GDPR clock already running?
+4. **Departed employee**: someone who left last month used their credentials yesterday. How did they still have access? Can you revoke every session they have?
+5. **Compromised pod in EKS**: a pod is running a miner and calling the instance metadata service. Do you know which IAM role it can reach? Can you isolate one pod without taking down the cluster?
 
-### What to Actually Do During the Exercise
+Change at least one scenario each quarter. Repeating a scenario teaches that scenario; varying them teaches the process.
 
-At each step, the facilitator asks:
+### Questions to ask at every step
 
 - Who owns this decision?
-- What tool would you use?
-- What permission do you need? Do you have it?
+- What tool or command would you use?
+- What permission do you need, and do you have it right now?
 - Where would you find this information?
 - What happens if the answer is "I don't know"?
 
-The answers reveal the gaps. Document them. Every "I don't know" or "we should probably..." becomes a follow-up item.
+Every "I don't know" and "we should probably" becomes a follow-up item with an owner.
 
-### Common Findings From Tabletops
+### Gaps tabletops usually find
 
-Predictable but universal:
-
-- **Nobody knows who owns the decision** to isolate a production workload — everyone waits for the CTO
-- **The IR role doesn't exist yet**, or has been rotated and nobody has current access
-- **The runbook lives in a Confluence page** nobody can find under stress
-- **Contact info for critical people is stale** — the number listed for the on-call engineer is 6 months out of date
-- **The team assumes GuardDuty is enabled in region X** — it isn't
-- **The evidence bucket has never been tested** for write access with the IR role
-- **Nobody has ever actually done a snapshot restore** and doesn't know how long it takes
-
-The goal isn't to solve all of these in the tabletop. It's to *find them* so you can solve them before a real incident.
+- Nobody knows who can approve isolating a production workload, so everyone waits for the CTO
+- The IR role doesn't exist, or nobody on call can assume it
+- The runbook is in a wiki nobody can find under stress
+- The contact list is out of date
+- Everyone assumes GuardDuty is on in a Region where it isn't
+- Nobody has tested writing to the evidence bucket with the IR role
+- Nobody has restored a snapshot and doesn't know how long it takes
 
 ### Cadence
 
-Quarterly at minimum. Monthly if you're building out the process for the first time. Skip a quarter and you'll be surprised how much decays.
+Quarterly at minimum, monthly while you're building the process for the first time.
 
 ---
 
-## Common Mistakes Small Teams Make
+## Common mistakes small teams make
 
-Patterns I see repeatedly:
+**1. Building the perfect plan before shipping any of it.** Three months writing the playbook means three months with no IR capability. Ship the month 1 basics, then improve from tabletops and real incidents.
 
-**1. Building the perfect plan before shipping any of it.**
-The team spends 3 months writing the IR playbook. During those 3 months, they have no IR capability. Ship the minimum in month 1, iterate from real incidents and tabletops.
+**2. Confusing detection with response.** Turning on GuardDuty is notification, not response. Response is what happens after the alert, and most teams have no written answer for that.
 
-**2. Confusing detection with response.**
-Enabling GuardDuty is not incident response. It's incident *notification*. Response is what happens after the alert fires. Most teams have the detection layer but no response process.
+**3. Storing evidence in the compromised account.** Object Lock in Compliance mode stops anyone deleting the objects, root included. But an attacker with admin in the same account can still schedule deletion of the KMS key that encrypts them (with a waiting period of 7 to 30 days) or lock you out with a bucket policy. Keep evidence in another account.
 
-**3. Storing evidence in the compromised account.**
-"We have Object Lock, we're fine." No — if the account itself is compromised, the attacker can potentially disable Object Lock rules, or exfiltrate the KMS keys, or simply flood the bucket with garbage. Cross-account isolation is worth the setup cost.
+**4. Isolating without protecting.** Swapping security groups on an instance in an Auto Scaling group often gets it terminated by the next health check. Detach it and enable termination protection first.
 
-**4. Over-relying on automation.**
-Automated isolation Lambdas are great — until they trigger on a false positive at 3am and take down a production API. Automation should assist responders, not replace them, especially early on. Build tooling that reduces response time, not tooling that responds without humans.
+**5. Trusting the security group swap.** It doesn't cut open connections. Use the two-step swap or a network ACL if you need them cut.
 
-**5. Never testing.**
-Covered above. Every team that skips tabletops discovers their plan is broken during the first real incident.
+**6. Over-relying on automation.** Automated isolation is great until it fires on a false positive at 3am and takes down production. Early on, automate evidence collection and notification, and keep a human in the loop for isolation.
 
-**6. Treating IR as a security-team-only concern.**
-Real incidents pull in engineering, legal, comms, customer support, execs. If those people first meet during an incident, the response is chaos. Include them in tabletops.
+**7. Treating IR as a security-team-only concern.** Real incidents pull in engineering, legal, leadership and customer support. If they first meet during an incident, it's chaos. Invite them to tabletops.
 
 ---
 
-## Long-Term Evidence Storage
+## Long-term evidence storage
 
-Once analysis is complete, evidence must be retained — regulations (PCI-DSS, ISO 27001, GDPR) often mandate retention periods measured in years.
+Once the case is closed, keep the evidence for as long as your legal and contractual obligations require.
 
-### S3 Object Lock in Compliance Mode
+### S3 Object Lock in Compliance mode
 
-The gold standard for tamper-proof evidence storage:
+Object Lock needs versioning on the bucket. Set a default retention so every object is locked as it's written:
 
 ```bash
 aws s3api put-object-lock-configuration \
@@ -394,11 +445,11 @@ aws s3api put-object-lock-configuration \
   }'
 ```
 
-Compliance mode is true WORM — even the root user can't delete the objects before the retention period expires. Combined with versioning, this gives you a legally defensible evidence chain.
+In Compliance mode, no user, root included, can delete or overwrite a locked object version or shorten its retention. Test with short retention first: the only way to remove Compliance-locked data early is to close the account.
 
 ### Lifecycle to Glacier Deep Archive
 
-Evidence that's rarely accessed but must be retained belongs in Glacier Deep Archive. Roughly 1/25th the cost of S3 Standard:
+Evidence you rarely read belongs in Glacier Deep Archive, which costs a small fraction of S3 Standard. It has a 180-day minimum storage charge and retrieval takes hours, so keep hashes and case metadata in Standard for quick lookups:
 
 ```hcl
 resource "aws_s3_bucket_lifecycle_configuration" "evidence_archive" {
@@ -408,6 +459,10 @@ resource "aws_s3_bucket_lifecycle_configuration" "evidence_archive" {
     id     = "archive-old-evidence"
     status = "Enabled"
 
+    filter {
+      prefix = "cases/"
+    }
+
     transition {
       days          = 30
       storage_class = "DEEP_ARCHIVE"
@@ -416,22 +471,37 @@ resource "aws_s3_bucket_lifecycle_configuration" "evidence_archive" {
 }
 ```
 
-Keep metadata and hashes in S3 Standard for fast audit lookup. Move the actual evidence blobs to Deep Archive after 30 days.
+---
+
+## Getting started
+
+1. Set up the [month 1 basics](#month-1--the-bare-minimum) and pin the first responder checklist where on-call can find it.
+2. Use the [AWS IR Toolkit](/posts/aws-ir-toolkit/) for playbook templates and the notification pipeline.
+3. Create the IR role, quarantine group and evidence bucket, and test them on a throwaway instance: isolate it, capture memory, snapshot it, share the snapshot.
+4. Run your first tabletop within a month of that.
+5. Read [5 IR Scenarios](/posts/aws-incident-response-scenarios/) for containment steps per incident type, and [a real phishing case study](/posts/real-world-phishing-incident-response/) for what a full response looks like.
+
+> **Want help getting this in place?** Routing GuardDuty findings properly, building the IR role and quarantine setup, and writing a playbook your team can follow is the detection and incident response work I offer. [See the details and book a free 30-minute call](/consulting/).
 
 ---
 
-## Getting Started
+## FAQ
 
-If you're building your first IR process:
+### What should an AWS incident response plan include?
 
-1. Start with the [month 1 checklist](#month-1--the-bare-minimum) above
-2. Download the [AWS IR Toolkit](/posts/aws-ir-toolkit/) for playbook templates and Terraform for the notification pipeline
-3. Run your first tabletop within 4 weeks of shipping the basics — the goal is to expose gaps, not to be perfect
-4. Read [5 IR Scenarios](/posts/aws-incident-response-scenarios/) for concrete containment steps and [a real phishing case study](/posts/real-world-phishing-incident-response/) for what full IR looks like end-to-end
+Who gets paged and who decides, how alerts reach them, the first responder steps, how to contain a compromised identity and a compromised instance, where evidence goes, who talks to legal and customers, and how you'll test the plan. One or two pages is enough to start.
 
-Building IR is iterative. Ship the minimum, test with tabletops, iterate from real incidents, expand coverage as your team grows.
+### Does AWS respond to security incidents for me?
 
-If you'd like help structuring your team's IR process — from designing the maturity roadmap to running your first tabletops — [that's one of the engagements I take on](/consulting/).
+Not by default. Under the shared responsibility model, AWS secures the infrastructure and you respond to incidents in your accounts. AWS Security Incident Response is a paid service that adds triage and access to AWS's responders, but you still own the decisions.
+
+### What's the first thing to do when AWS credentials are leaked?
+
+Deactivate the access key (don't delete it yet), then check CloudTrail for everything it did, especially new keys, users and roles the attacker may have created as a backup way in. The [leaked credentials guide](/posts/leaked-aws-credentials/) covers the full process.
+
+### How do I isolate a compromised EC2 instance?
+
+Detach it from its Auto Scaling group and enable termination protection, then swap its security groups for a quarantine group. Remember that the swap doesn't cut connections that are already open; use a network ACL or the two-step swap for that. Keep the instance running so you can capture memory.
 
 ---
 
