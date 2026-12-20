@@ -21,6 +21,27 @@ Teams usually get in touch when one of these happens:
 >
 > **[Book a slot on Calendly →](https://calendly.com/javier-thehiddenport/30min)** &nbsp;·&nbsp; or email [javier@thehiddenport.dev](mailto:javier@thehiddenport.dev)
 
+## Founding-client offer: AWS Security Baseline Check, €1,500
+
+I'm opening my consulting practice to outside clients, and the first three get a smaller, fixed-price package at a price I won't offer again. In return, I ask for a short testimonial and permission to publish an anonymized case study, both approved by you before anything goes live.
+
+**What I check**, read-only, in up to 3 AWS accounts:
+
+- **Root and admin access:** root MFA and recent root use, who holds admin rights, and whether people sign in through IAM Identity Center or IAM users.
+- **Access keys:** every long-term key, how old it is, when it was last used, and what should replace it.
+- **Logging:** whether CloudTrail covers every account and Region, and whether the logs are protected from deletion.
+- **Detection:** whether GuardDuty and Security Hub are on, and whether their findings reach anyone.
+- **Public exposure:** public S3 buckets, snapshots and AMIs, security groups open to the internet, and instances still allowing IMDSv1.
+- **Guardrails:** which service control policies exist, and the ones that are missing.
+
+**What you get:** a findings report ranked by real risk, the fix for each finding (with the CLI command or Terraform where it applies), and a 45-minute call to walk your team through it. The report arrives within two weeks of getting access.
+
+**Access:** a cross-account role with the AWS-managed `SecurityAudit` and `ViewOnlyAccess` policies. I can't change anything in your accounts.
+
+**€1,500, excluding VAT. 3 places, available until March 31, 2027.**
+
+> **[Book a free 30-minute call to claim a place →](https://calendly.com/javier-thehiddenport/30min)** &nbsp;·&nbsp; or email [javier@thehiddenport.dev](mailto:javier@thehiddenport.dev?subject=Founding%20client%3A%20AWS%20Security%20Baseline%20Check)
+
 ## What I've done in-house
 
 I don't name the companies I've worked for, but this is the work.
@@ -44,6 +65,9 @@ I don't name the companies I've worked for, but this is the work.
 ## What I do
 
 Every engagement has a fixed scope and a fixed price, agreed before any work starts. Prices below are starting points in euros, excluding VAT; the exact figure depends on the number of accounts and what we find on the call.
+
+**AWS Security Baseline Check** · founding-client offer · up to 3 accounts · €1,500\
+A read-only check of root and admin access, access keys, logging, detection, public exposure and guardrails, with a ranked report and a walkthrough call. Limited to three clients until March 31, 2027; [details above](#founding-client-offer-aws-security-baseline-check-1500).
 
 **AWS security audit** · 1–2 weeks · 1–5 accounts · from €5,000\
 A full review of account structure, IAM, network exposure, logging, detection and data protection. You get a findings report ranked by real risk, the fix for each finding, and a call to walk your team through it. *Method: [AWS Misconfigurations I Find in Every Security Audit](/posts/aws-security-misconfigurations-guide/). What the audit involves, step by step: [AWS Security Audit: What It Covers and What It Costs](/posts/aws-security-audit/).*
