@@ -46,7 +46,9 @@
   {{ partial "mid-post-cta.html" . }}
   {{- end }}
 
+  {{- if not .Params.hideAuthorBox }}
   {{ partial "authorbox.html" . }}
+  {{- end }}
 
   {{ partial "related.html" . }}
 

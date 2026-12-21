@@ -9,12 +9,24 @@
      Decided client-side: PaperMod renders the footer with partialCached, so a per-page template check isn't reliable. -->
 <script>
 (function () {
-  if (/^\/(?:monitoring|newsletter)(?:\/|$)/.test(window.location.pathname)) return;
+  if (/^\/(?:monitoring|newsletter|thanks)(?:\/|$)/.test(window.location.pathname)) return;
   var s = document.createElement('script');
   s.async = true;
   s.src = 'https://eocampaign1.com/form/fbc81a40-4aea-11f0-aff3-45842a94a714.js';
   s.setAttribute('data-form', 'fbc81a40-4aea-11f0-aff3-45842a94a714');
   document.body.appendChild(s);
+})();
+</script>
+
+<!-- Completed Calendly booking (GA4): Calendly redirects to /thanks/ after a booking.
+     Fired once per browser session so a reload doesn't count twice. -->
+<script>
+(function () {
+  if (window.location.pathname !== '/thanks/') return;
+  try { if (sessionStorage.getItem('booking_completed')) return; sessionStorage.setItem('booking_completed', '1'); } catch (e) {}
+  if (typeof window.gtag === 'function') {
+    window.gtag('event', 'booking_completed', { page_path: '/thanks/' });
+  }
 })();
 </script>
 

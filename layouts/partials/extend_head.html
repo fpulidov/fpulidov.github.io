@@ -73,6 +73,11 @@
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
+  // /thanks/ is Calendly's post-booking redirect. If Calendly ever passes event
+  // details (name, email) in the query string, strip them before GA reads the URL.
+  if (window.location.pathname === '/thanks/' && window.location.search) {
+    history.replaceState(null, '', window.location.pathname);
+  }
   if (/^(www\.)?thehiddenport\.dev$/i.test(window.location.hostname)) {
     var ga = document.createElement('script');
     ga.async = true;
