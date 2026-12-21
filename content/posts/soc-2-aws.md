@@ -291,6 +291,7 @@ Whatever you use, the evidence that still needs a person (access reviews, alert 
 
 **Related guides:**
 - [ISO 27001 for AWS: What Auditors Actually Ask For](/posts/iso-27001-aws-audit-prep/)
+- [PCI DSS on AWS: A Requirement-by-Requirement Checklist (v4.0.1)](/posts/pci-dss-aws/)
 - [How to Answer a Customer Security Questionnaire When You Run on AWS](/posts/aws-security-questionnaire/)
 - [What I Fix in Every AWS IAM Review](/posts/aws-iam-review/)
 - [CloudTrail Log Analysis: How to Find Who Did What](/posts/aws-cloudtrail-log-analysis/)

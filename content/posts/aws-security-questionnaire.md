@@ -235,6 +235,7 @@ The work overlaps almost completely: everything in the twelve topics above is al
 **Related guides:**
 - [SOC 2 on AWS: The Technical Controls and the Evidence Auditors Ask For](/posts/soc-2-aws/)
 - [ISO 27001 for AWS: What Auditors Actually Ask For](/posts/iso-27001-aws-audit-prep/)
+- [PCI DSS on AWS: A Requirement-by-Requirement Checklist (v4.0.1)](/posts/pci-dss-aws/)
 - [What I Fix in Every AWS IAM Review](/posts/aws-iam-review/)
 - [AWS Security Checklist: The 30-Minute Audit I Run on Every Account](/posts/aws-security-checklist-2026/)
 - [AWS CSPM Tools Compared: What a Small Team Actually Needs](/posts/aws-cspm-tools/)
