@@ -14,7 +14,7 @@ canonicalURL: "https://thehiddenport.dev/posts/aws-iam-review/"
 enable_comments: true
 ---
 
-Most AWS accounts I review don't have one big IAM problem. They have the same ten small ones, left behind by years of "just give it admin for now" and a few people who have since left the company. None of them is exotic, and most take an afternoon to fix once you know where to look.
+Most AWS accounts don't have one big IAM problem. They have the same ten small ones, left behind by years of "just give it admin for now" and a few people who have since left the company. None of them is exotic, and most take an afternoon to fix once you know where to look.
 
 This post is the list I work through, in roughly the order I check it. For each finding there's why it matters, how to check your own account, and the fix. If you only have an hour, run the checks and write down what comes back. That list is already better than most of the IAM documentation I'm handed at the start of an engagement.
 

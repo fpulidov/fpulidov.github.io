@@ -15,7 +15,7 @@ canonicalURL: "https://thehiddenport.dev/posts/aws-iam-users-alternatives/"
 enable_comments: true
 ---
 
-Almost every AWS account I review still has IAM users. A few belong to people who left a year ago, one is called `deploy` or `jenkins` with an access key from 2021, and someone's personal user has `AdministratorAccess` because it was faster at the time. None of them were a bad decision when they were created. Together, they're usually the easiest way into the account.
+Almost every AWS account still has IAM users. A few belong to people who left a year ago, one is called `deploy` or `jenkins` with an access key from 2021, and someone's personal user has `AdministratorAccess` because it was faster at the time. None of them were a bad decision when they were created. Together, they're usually the easiest way into the account.
 
 The fix isn't complicated: every IAM user has a replacement that hands out temporary credentials instead. This guide maps each use case to its replacement, covers the few places an IAM user is still the right answer, and gives a migration plan you can run one account at a time.
 

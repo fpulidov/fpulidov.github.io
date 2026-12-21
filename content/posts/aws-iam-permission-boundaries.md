@@ -16,7 +16,7 @@ Every AWS account I audit has some version of the same problem: developers need 
 
 That's where **permission boundaries** come in. They're the AWS feature that lets you scope down individual IAM identities without affecting others in the same account. And they're one of the most misunderstood features in IAM — I've watched teams attach a boundary and then wonder why the user still can't do anything.
 
-Here's how they actually work, the sandbox pattern I deploy at clients, and the mental model most teams get wrong.
+Here's how they actually work, a sandbox pattern that holds up, and the mental model most teams get wrong.
 
 ---
 
@@ -56,7 +56,7 @@ I've seen teams attach a `PowerUserAccess`-style boundary and then complain that
 
 ## The Developer Sandbox Pattern
 
-Here's the pattern I deploy when a client wants a sandbox account for developers to experiment without giving them admin.
+Here's the pattern for a sandbox account where developers can experiment without getting admin.
 
 **Requirements:**
 - Developers can use RDS, EC2, ECS, CloudWatch, S3 (their working set)
