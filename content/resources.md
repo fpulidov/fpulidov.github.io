@@ -43,7 +43,7 @@ Why long-lived IAM users are obsolete in 2026 and how to migrate to Identity Cen
 
 ## Open-Source Tools I Actually Use
 
-Not an exhaustive list — just the ones I reach for in real engagements.
+Not an exhaustive list — just the ones I reach for in real work.
 
 ### Cloud Security Auditing
 
@@ -95,7 +95,7 @@ The baseline compliance framework. Most Security Hub controls map to this. Free 
 
 ## Need Help Implementing These?
 
-I take on a small number of AWS security consulting engagements each quarter — security audits, GuardDuty/Security Hub deployment, IAM hardening, IR readiness, ISO 27001 preparation.
+I take on a small number of AWS security consulting projects at a time: security audits, GuardDuty/Security Hub deployment, IAM hardening, IR readiness, ISO 27001 preparation.
 
 **[Book a free 30-minute call](https://calendly.com/javier-thehiddenport/30min)** or see [how consulting engagements work](/consulting/).
 

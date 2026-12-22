@@ -228,7 +228,7 @@ The work overlaps almost completely: everything in the twelve topics above is al
 - [ ] Subprocessor list current
 - [ ] Every answer stored in one master copy with a date
 
-> **Got a questionnaire on your desk and not sure your AWS setup backs up the answers?** I help small teams check and fix the AWS side before they answer: encryption, access, logging, backups and the evidence behind each one. [Book a free 30-minute call](/consulting/) and we'll go through the questions that worry you.
+> **Got a questionnaire on your desk and not sure your AWS setup backs up the answers?** I can check and fix the AWS side with you before you answer: encryption, access, logging, backups and the evidence behind each one. [Book a free 30-minute call](/consulting/) and we'll go through the questions that worry you.
 
 ---
 

@@ -204,7 +204,7 @@ Every credential finding above has one thing in common: it fires *after* someone
 
 That earlier window is what [**The Hidden Port Monitoring**](/monitoring/) covers — it watches for your company's credentials and sessions turning up in breach data and infostealer logs, before they show up in your CloudTrail. You can start with a [free exposure check](/monitoring/free-exposure-check/).
 
-And if you're looking at a finding right now and aren't sure what you're dealing with, that's the kind of thing I help teams with through [The Hidden Port consulting](/consulting/).
+And if you're looking at a finding right now and aren't sure what you're dealing with, I can help you work through it: see [The Hidden Port consulting](/consulting/).
 
 ---
 

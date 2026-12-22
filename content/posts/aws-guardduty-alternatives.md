@@ -132,7 +132,7 @@ The "GuardDuty alternative" framing is usually the wrong question. GuardDuty in 
 
 Figure out which of the four gaps you actually have (cost, customization, multi-cloud, response), and the right tool picks itself. Most of the time the answer is "keep GuardDuty and add one layer," not "rip it out."
 
-> **Weighing this for a real environment?** Whether to tune GuardDuty, add a detection layer, or move to a CNAPP depends on your account count, your clouds, and who's watching the alerts. That's the kind of architecture call I help small teams make. [Book a free 30-minute call](/consulting/) and we'll work out which of the four gaps you actually have before you spend money on a tool.
+> **Weighing this for a real environment?** Whether to tune GuardDuty, add a detection layer, or move to a CNAPP depends on your account count, your clouds, and who's watching the alerts. That's an architecture call I can help you make. [Book a free 30-minute call](/consulting/) and we'll work out which of the four gaps you actually have before you spend money on a tool.
 
 ---
 
