@@ -283,6 +283,7 @@ That last one matters. GuardDuty's cost scales with your log volume, and the fir
 
 **Related guides:**
 - [GuardDuty Finding Types Explained](/posts/aws-guardduty-finding-types/) — what each alert means and what to do first when one lands in Slack
+- [GuardDuty Suppression Rules: Cut Noise Without Going Blind](/posts/guardduty-suppression-rules/) — narrow rules for the noisy findings before they flood the channel
 - [AWS GuardDuty Pricing Explained](/posts/aws-guardduty-pricing/) — every billing line, a worked example, and the levers that cut the bill
 - [AWS Incident Response Scenarios](/posts/aws-incident-response-scenarios/) — what to do when a high-severity GuardDuty finding lands: containment for the 5 most common AWS incidents
 - [GuardDuty vs Security Hub: What Each Does and When You Need Both](/posts/aws-guardduty-vs-security-hub/) — how GuardDuty fits alongside Security Hub in your stack

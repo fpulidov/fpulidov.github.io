@@ -194,6 +194,8 @@ Two tools, both with sharp edges:
 
 **Trusted IP and entity lists** go further: GuardDuty doesn't generate findings for activity involving those public IPs or domains at all. Use them only for addresses you fully control, like your office egress or your own scanner — never for a vendor range you don't manage.
 
+For ready-to-use rules for the common noisy findings, with the CLI and Terraform, see [GuardDuty suppression rules: cut noise without going blind](/posts/guardduty-suppression-rules/).
+
 Generating sample findings (`aws guardduty create-sample-findings`) is the safe way to test your routing and alerting before a real one arrives; the [GuardDuty setup guide](/posts/aws-guardduty-setup/) covers wiring findings to Slack and a SIEM.
 
 ---
@@ -210,6 +212,7 @@ And if you're looking at a finding right now and aren't sure what you're dealing
 
 **Related guides:**
 - [AWS GuardDuty Setup: Route Findings to Slack & Your SIEM](/posts/aws-guardduty-setup/) — getting findings in front of the right people
+- [GuardDuty Suppression Rules: Cut Noise Without Going Blind](/posts/guardduty-suppression-rules/) — narrow rules for the noisy findings, and the ones never to suppress
 - [AWS Incident Response Scenarios](/posts/aws-incident-response-scenarios/) — what to do once a finding turns out to be real
 - [Leaked AWS Credentials: How Access Keys End Up for Sale](/posts/leaked-aws-credentials/) — the story behind most credential findings
 - [Session Hijacking: How Stolen Cookies Bypass MFA](/posts/session-hijacking-mfa-bypass/) — why revoking sessions comes before resetting passwords
