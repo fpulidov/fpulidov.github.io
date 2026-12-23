@@ -28,12 +28,12 @@ A suppression rule is a GuardDuty filter saved with `action = ARCHIVE`. Findings
 
 - **Are archived on arrival**, and kept for 90 days. You can still see them under the *Archived* view, or with `list-findings` and `service.archived = true`.
 - **Aren't sent to Security Hub, Amazon S3, Amazon Detective or EventBridge.** In practice, your Slack alerts, your SIEM and your ticketing never see them.
-- **Aren't used as signals for attack sequences.** GuardDuty's Extended Threat Detection correlates individual findings into Critical attack-sequence findings. An archived finding is out of that correlation, so an over-broad rule can stop an attack sequence from ever forming.
+- **Aren't used as signals for attack sequences.** GuardDuty's Extended Threat Detection correlates individual findings into Critical attack-sequence findings. A finding archived by a rule is left out of that correlation, so an over-broad rule can stop an attack sequence from ever forming. Findings you archive by hand still count.
 - **Don't start a Malware Protection for EC2 scan**, if you rely on GuardDuty-initiated scans.
 
 Four practical limits:
 
-- **Admin only.** In a multi-account setup, only the GuardDuty administrator account can create suppression rules, so they're managed in one place.
+- **Admin only.** In a multi-account setup, only the GuardDuty administrator account can create suppression rules, and they apply to every member account. A careless rule there is careless everywhere.
 - **Per Region.** Rules belong to a detector, and detectors are regional. A rule in `eu-west-1` does nothing in `us-east-1`.
 - **100 filters per account per Region**, and the quota can't be raised. Saved filters count, so don't spend them on one-off investigations.
 - **Ordered by rank.** Each filter has a rank from 1 to 100, which sets its position in the list and the order in which filters are applied.
@@ -49,9 +49,9 @@ GuardDuty gives you three ways to deal with a noisy finding. They hide very diff
 | | Suppression rule | Trusted IP / entity list | EventBridge routing |
 |---|---|---|---|
 | **What it does** | Archives matching findings on arrival | GuardDuty doesn't generate findings for those public IPs or domains at all | Sends findings to different places by severity or type |
-| **Granularity** | Finding type plus up to 50 attributes (instance, tag, port, IP, principal…) | One list of IPs or domains, for every finding type | Any field in the event |
+| **Granularity** | Finding type plus up to 50 attributes (instance, tag, port, IP, principal…) | One list of IPs or domains, for all CloudTrail and VPC Flow Logs findings (entity lists: DNS findings too) | Any field in the event |
 | **Finding still exists?** | Yes, archived for 90 days | No | Yes, active |
-| **Feeds attack sequences?** | No | No | Yes |
+| **Feeds attack sequences?** | No | There's no finding to feed them | Yes |
 | **Limit** | 100 filters per Region | One trusted IP list and one trusted entity list per Region | EventBridge rule quotas |
 | **Use it for** | Expected activity you can pin to a resource, tag or IP | Public addresses you fully own, such as your office egress | Everything else: page on High, review Low |
 
@@ -77,7 +77,7 @@ aws guardduty list-findings \
   --finding-criteria file://criteria.json
 ```
 
-If it returns findings you didn't expect, narrow the criteria before you go on.
+If it returns findings you didn't expect, narrow the criteria before you go on. One catch: some fields, including the probed port used in rule 1, only work in suppression rules created through the API or CLI. `list-findings` doesn't support them, so test without that condition and read the ports in the results.
 
 ---
 
@@ -102,18 +102,21 @@ Put the reason, the owner and a review date in `--description` (up to 512 charac
 **Finding:** `Recon:EC2/PortProbeUnprotectedPort` (Low).
 **Why it's noise:** anything with a public IP is probed constantly. On a web server or load-balanced instance that's meant to be reachable, the finding tells you nothing new.
 
-Tag the instances that are deliberately internet-facing, and scope the rule to that tag:
+GuardDuty never raises this finding for ports 80 and 443, so on a web server it always means some *other* port is open. That's worth knowing, so don't suppress by tag alone. Tag the instances that are deliberately internet-facing, and name the port you meant to expose:
 
 ```json
 {
   "Criterion": {
-    "type": { "Eq": ["Recon:EC2/PortProbeUnprotectedPort"] },
-    "resource.instanceDetails.tags.value": { "Eq": ["public-web"] }
+    "type": { "Equals": ["Recon:EC2/PortProbeUnprotectedPort"] },
+    "resource.instanceDetails.tags.value": { "Equals": ["public-web"] },
+    "service.action.portProbeAction.portProbeDetails.localPortDetails.port": { "Equals": ["8443"] }
   }
 }
 ```
 
-**What it hides:** probes against those instances only. **Never tag an instance running Elasticsearch or OpenSearch** with it: for ports 9200 and 9300 this finding is High, because an open search cluster is a data breach waiting to happen. GuardDuty doesn't raise this finding for ports 80 and 443 anyway, so if it fires on a web server it's showing you some other port that's open.
+**What it hides:** probes against port 8443 on those instances. If someone opens SSH or a database port on the same instance, a finding for that port alone still reaches you. One finding can list several probed ports, and AWS doesn't document how the filter treats a mix, so read what the rule archives in its first few weeks.
+
+**Never add ports 9200 or 9300.** They're used by Elasticsearch, and GuardDuty raises the severity to High for them, because an open search cluster is a data breach waiting to happen. If the open port wasn't deliberate, close it instead of writing a rule.
 
 ### 2. SSH brute force against a bastion
 
@@ -123,9 +126,9 @@ Tag the instances that are deliberately internet-facing, and scope the rule to t
 ```json
 {
   "Criterion": {
-    "type": { "Eq": ["UnauthorizedAccess:EC2/SSHBruteForce"] },
-    "service.resourceRole": { "Eq": ["TARGET"] },
-    "resource.instanceDetails.tags.value": { "Eq": ["bastion"] }
+    "type": { "Equals": ["UnauthorizedAccess:EC2/SSHBruteForce"] },
+    "service.resourceRole": { "Equals": ["TARGET"] },
+    "resource.instanceDetails.tags.value": { "Equals": ["bastion"] }
   }
 }
 ```
@@ -144,8 +147,8 @@ Pin it to the scanner's image or a dedicated tag:
 ```json
 {
   "Criterion": {
-    "type": { "Eq": ["Recon:EC2/Portscan"] },
-    "resource.instanceDetails.imageId": { "Eq": ["ami-0123456789abcdef0"] }
+    "type": { "Equals": ["Recon:EC2/Portscan"] },
+    "resource.instanceDetails.imageId": { "Equals": ["ami-0123456789abcdef0"] }
   }
 }
 ```
@@ -160,13 +163,13 @@ Pin it to the scanner's image or a dedicated tag:
 ```json
 {
   "Criterion": {
-    "type": { "Eq": ["UnauthorizedAccess:IAMUser/InstanceCredentialExfiltration.OutsideAWS"] },
-    "service.action.awsApiCallAction.remoteIpDetails.ipAddressV4": { "Eq": ["198.51.100.6"] }
+    "type": { "Equals": ["UnauthorizedAccess:IAMUser/InstanceCredentialExfiltration.OutsideAWS"] },
+    "service.action.awsApiCallAction.remoteIpDetails.ipAddressV4": { "Equals": ["198.51.100.6"] }
   }
 }
 ```
 
-**What it hides:** only calls from that exact egress IP. Never suppress this finding type without the IP condition: everywhere else, it's one of the clearest signs of stolen credentials GuardDuty has. Before you write this rule, confirm the IP in the finding really is yours.
+**What it hides:** only calls from that exact egress IP. Never suppress this finding type without the IP condition: everywhere else, it's one of the clearest signs of stolen credentials GuardDuty has. Before you write this rule, confirm the IP in the finding really is yours. You may not need it for long, either: GuardDuty learns a remote host it keeps seeing and stops raising this finding for it.
 
 ### 5. CI/CD pipelines and automation
 
@@ -178,9 +181,9 @@ This is the one to be most careful with. A stolen CI credential behaves just lik
 ```json
 {
   "Criterion": {
-    "type": { "Eq": ["Discovery:IAMUser/AnomalousBehavior"] },
-    "resource.accessKeyDetails.userName": { "Eq": ["ci-deploy"] },
-    "service.action.awsApiCallAction.remoteIpDetails.ipAddressV4": { "Eq": ["203.0.113.25"] }
+    "type": { "Equals": ["Discovery:IAMUser/AnomalousBehavior"] },
+    "resource.accessKeyDetails.userName": { "Equals": ["ci-deploy"] },
+    "service.action.awsApiCallAction.remoteIpDetails.ipAddressV4": { "Equals": ["203.0.113.25"] }
   }
 }
 ```
@@ -191,7 +194,7 @@ If your runners have no fixed IP, for example GitHub-hosted runners, don't suppr
 
 **Findings:** `PenTest:IAMUser/KaliLinux` and the other `PenTest:` findings, plus whatever the testers trigger.
 
-Don't create a permanent rule for a pentest. Either archive the findings by hand after the test, or create a rule scoped to the testers' source IP with the end date in the description, and delete it the day the test ends. A pentest is also a free check that your alerting works, so consider leaving the findings live.
+Don't create a permanent rule for a pentest. Either archive the findings by hand after the test (they still count toward attack sequences), or create a rule scoped to the testers' source IP with the end date in the description, and delete it the day the test ends. A pentest is also a free check that your alerting works, so consider leaving the findings live.
 
 ### The same rule in Terraform
 
@@ -278,7 +281,7 @@ done
 ```
 
 2. **Check each rule still matches something that exists.** Is the bastion still there? Is that still your VPN's egress IP? A rule pointing at an IP you no longer own now hides someone else's traffic.
-3. **Look at what each rule archived.** Run `list-findings` with the rule's criteria plus `"service.archived": { "Eq": ["true"] }`, and read a sample. If anything in there surprises you, the rule is too broad.
+3. **Look at what each rule archived.** Run `list-findings` with the rule's criteria plus `"service.archived": { "Equals": ["true"] }`, and read a sample. If anything in there surprises you, the rule is too broad.
 4. **Delete rules nobody can explain.** If the description doesn't say why the rule exists and nobody remembers, it goes.
 
 Deleting a rule only changes what happens to new findings. Findings it already archived stay archived until you unarchive them.
@@ -291,15 +294,15 @@ Deleting a rule only changes what happens to new findings. Findings it already a
 
 ### What's the difference between archiving a finding and suppressing it?
 
-Archiving is something you do to an existing finding, by hand. A suppression rule archives every *new* matching finding automatically, before it's sent anywhere. Both end up in the Archived view for 90 days.
+Archiving is something you do to an existing finding, by hand. A suppression rule archives every *new* matching finding automatically, before it's sent anywhere. Both end up in the Archived view, but findings archived by hand still count as signals for attack sequences, and findings archived by a rule don't.
 
 ### Do suppressed findings still count toward attack sequences?
 
-No. Archived findings aren't used as signals for GuardDuty's attack sequences. That's the main reason to keep suppression rules narrow.
+No. Findings archived by a suppression rule aren't used as signals for GuardDuty's attack sequences, although findings you archive by hand are. That's the main reason to keep suppression rules narrow.
 
 ### Can member accounts create their own suppression rules?
 
-No. In a multi-account setup, only the GuardDuty administrator account can create suppression rules, and only the administrator can manage trusted and threat lists.
+No. In a multi-account setup, only the GuardDuty administrator account can create suppression rules and manage trusted and threat lists. Both apply to all member accounts.
 
 ### Do suppression rules reduce the GuardDuty bill?
 
