@@ -5,7 +5,7 @@ draft: false
 description: "AWS access keys and console logins leak constantly — from Git commits, infected laptops, and reused passwords. Here's how they end up for sale, how attackers use them, and how to detect exposure before it turns into an incident."
 summary: "A practitioner's walkthrough of how AWS credentials actually leak — public Git repos, infostealer logs, CI/CD output, password reuse — what attackers do with them, how to detect both the leak and its use (GuardDuty, CloudTrail, Access Analyzer), and how to shrink the blast radius."
 slug: "leaked-aws-credentials"
-lastmod: 2026-11-18
+lastmod: 2026-12-27
 tags: ["AWS", "Security", "IAM", "Credentials", "Incident Response", "Threat Detection"]
 keywords: ["leaked aws credentials", "aws access keys leaked", "exposed aws keys", "stolen aws credentials", "aws keys on github", "compromised aws access key", "aws credential exposure", "aws key leaked what to do"]
 categories: ["Cloud Security"]
@@ -77,9 +77,15 @@ Detection buys you nothing if a single leaked key owns everything. Limit what an
 
 None of this prevents the leak. It makes the leak survivable.
 
+## Find the keys in your own repos first
+
+The most common leak path, keys committed to code, is also the easiest one to check yourself. Look through the **full Git history**, not just the current files. A key that was committed and deleted two years ago is still there for anyone with a clone, and if nobody rotated it, it still works.
+
+Open-source scanners such as [Gitleaks](https://github.com/gitleaks/gitleaks) and [TruffleHog](https://github.com/trufflesecurity/trufflehog) do this well if you're happy to run them and work through the results. I also build a hosted tool for it, [CredWatch](https://cred-watch.com). It scans your GitHub or GitLab repos and your public website, tests the keys it can to see which ones still work, and shows you what to revoke first. The free plan covers 5 repos and one domain, with no credit card. On that plan it reads the current files and only tells you how many keys are in the history; seeing them needs a paid plan.
+
 ## The gap: detecting use is already late
 
-Here's the limitation worth sitting with. Everything above detects a leaked credential *once it touches your account*. But remember the timeline — the credential is usually exposed weeks or months before it's used. Verizon's breach research consistently puts stolen credentials among the top initial-access vectors, and in a large share of cases the victim's details were sitting in infostealer logs or breach dumps well before the intrusion.
+Here's the limitation worth sitting with. A repo scan only covers keys in your own code, and GuardDuty and CloudTrail only see a leaked credential *once it touches your account*. But remember the timeline — the credential is usually exposed weeks or months before it's used. Verizon's breach research consistently puts stolen credentials among the top initial-access vectors, and in a large share of cases the victim's details were sitting in infostealer logs or breach dumps well before the intrusion.
 
 So the earliest possible signal isn't in CloudTrail at all. It's the moment your domain's credentials — an employee's reused password, an AWS console login, a session cookie — show up in an infostealer log or a breach dump, *before anyone uses them*. If you're only watching your AWS account, you can't see that. You find out when the key gets used, which is the point you were trying to get ahead of.
 

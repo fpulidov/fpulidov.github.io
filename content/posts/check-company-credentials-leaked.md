@@ -5,7 +5,7 @@ draft: false
 description: "Your team's passwords and live sessions may already be for sale — and the free tools only show half the picture. Here's how to actually check your company domain for leaked and stolen credentials, and where the DIY checks stop."
 summary: "A practical guide to checking whether your company's credentials are exposed: the difference between old breach data and live infostealer logs, what free tools like Have I Been Pwned do and don't cover, how to check your whole domain properly, and when to have it monitored for you."
 slug: "check-company-credentials-leaked"
-lastmod: 2026-11-24
+lastmod: 2026-12-27
 tags: ["Security", "Credentials", "Dark Web", "Threat Intelligence", "Incident Response"]
 keywords: ["check if company credentials leaked", "company domain breach check", "leaked employee passwords", "check company email breach", "infostealer logs check", "is my company data leaked", "dark web credential check", "find leaked company logins"]
 categories: ["Security"]
@@ -74,6 +74,8 @@ And if you just want to know where you stand today, the starting point is free:
 ## If you run on AWS specifically
 
 Everything above is provider-agnostic — it's about your people's logins. If your concern is **AWS access keys and console credentials** in particular — how they leak, what attackers do with them, and how to detect misuse inside your account with GuardDuty and CloudTrail — I wrote a dedicated companion piece: [Leaked AWS Credentials: How Access Keys End Up for Sale](/posts/leaked-aws-credentials/). The outside-in monitoring in this post is the early-warning layer that sits *in front of* those AWS-native detections.
+
+There's also a leak that neither breach data nor infostealer logs will show you: **API keys and tokens your own team left in a repo or on your website**. That's a separate check. I build [CredWatch](https://cred-watch.com) for it, and there's a free plan.
 
 ## The short version
 
