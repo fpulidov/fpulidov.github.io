@@ -1,11 +1,11 @@
 ---
-title: "Amazon Inspector vs GuardDuty: What Each Catches & When You Need Both (2026)"
+title: "AWS GuardDuty vs Inspector: Differences, Cost & Which First"
 date: 2026-11-26
 draft: false
-description: "Inspector finds the vulnerabilities an attacker could use; GuardDuty catches the attacker using them. What each scans, where they overlap, what they cost in 2026, and which to turn on first."
+description: "GuardDuty catches attackers; Inspector finds the CVEs they exploit. What each scans, where they overlap, what both cost in 2026 and which to turn on first."
 summary: "A practitioner's comparison of Amazon Inspector and Amazon GuardDuty — vulnerability management vs. threat detection. What each one scans, how they overlap on EC2, containers, and Lambda, how the 2026 Security Hub plans change the buying decision, and which to enable first."
 slug: "amazon-inspector-vs-guardduty"
-lastmod: 2026-12-18
+lastmod: 2026-12-27
 tags: ["AWS", "Security", "GuardDuty", "Inspector", "Vulnerability Management", "Threat Detection"]
 keywords: ["aws inspector vs guardduty", "amazon inspector vs guardduty", "inspector vs guardduty", "guardduty vs inspector", "aws guardduty vs inspector", "amazon inspector", "aws vulnerability scanning", "do i need inspector and guardduty", "amazon inspector pricing", "amazon inspector price", "guardduty vs inspector vs macie", "aws detective vs guardduty vs inspector"]
 categories: ["Cloud Security"]

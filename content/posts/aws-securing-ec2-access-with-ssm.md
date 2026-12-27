@@ -1,13 +1,13 @@
 ---
-title: "AWS SSM Session Manager Setup: Access EC2 Without SSH"
+title: "SSM Session Manager: Connect to EC2 Without SSH (Role Setup)"
 date: 2025-06-03
-description: "Set up AWS Session Manager end to end: IAM role, instance profile, logging, and port forwarding — then kill SSH for good. No keys, no bastions, no open port 22."
+description: "Attach AmazonSSMManagedInstanceCore to an instance role, connect to EC2 with Session Manager, log sessions, forward ports and close port 22. No keys, no bastion."
 tags: ["AWS", "EC2", "Security", "Session Manager", "SSM", "IAM", "Cloud Security"]
 keywords: ["amazonssmmanagedinstancecore", "aws session manager setup", "ssm ec2 access", "aws ssm iam role", "session manager instance profile", "replace ssh with session manager"]
 categories: ["Cloud Security"]
 canonicalURL: "https://thehiddenport.dev/posts/aws-securing-ec2-access-with-ssm/"
 summary: "Step-by-step SSM Session Manager setup — IAM role, instance profile, session logging, and removing SSH entirely. No keys, no bastions, no port 22."
-lastmod: 2026-11-16
+lastmod: 2026-12-27
 enable_comments: true
 ---
 

@@ -1,10 +1,10 @@
 ---
-title: "GuardDuty vs Security Hub: Key Differences & When to Use Both (2026)"
+title: "GuardDuty vs Security Hub: What Each Does and Why You Need Both"
 date: 2026-07-22
 draft: false
-description: "GuardDuty detects live threats; Security Hub aggregates findings and scores compliance. Where they differ, where they overlap, and how to run both without paying twice."
+description: "GuardDuty finds attacks in progress; Security Hub checks your configuration and gathers every finding. How they differ and how to run both without paying twice."
 slug: "aws-guardduty-vs-security-hub"
-lastmod: 2026-11-16
+lastmod: 2026-12-27
 tags: ["AWS", "Security", "GuardDuty", "Security Hub", "Threat Detection", "Compliance"]
 keywords: ["guardduty vs security hub", "aws guardduty vs security hub", "aws security hub vs guardduty", "guardduty security hub difference", "aws threat detection vs compliance", "guardduty and security hub together"]
 categories: ["Cloud Security"]

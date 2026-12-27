@@ -1,9 +1,9 @@
 ---
 title: "What I Fix in Every AWS IAM Review (and How to Check Your Own Account)"
 date: 2026-12-04
-lastmod: 2026-12-04
+lastmod: 2026-12-27
 draft: false
-description: "The IAM problems that show up in almost every AWS account I review: root keys, stale access keys, open trust policies, PassRole on *, admin everywhere, no boundaries, no alerts. How to check each one yourself and how to fix it."
+description: "Ten IAM problems found in most AWS accounts: root keys, stale access keys, open trust policies, PassRole on *, admin everywhere, no alerts. How to find and fix each."
 summary: "Ten IAM findings that come up in nearly every AWS security review, in the order I check them. For each: why it matters, the command to find it in your own account, and the fix — including a script for PassRole privilege escalation, Access Analyzer setup, permission-boundary policies and EventBridge alerts."
 slug: "aws-iam-review"
 tags: ["aws", "iam", "security-audit", "least-privilege", "access-analyzer", "privilege-escalation"]

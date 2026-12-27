@@ -1,9 +1,10 @@
 ---
 title: "AWS IAM Permission Boundaries: The Sandbox Pattern That Actually Works"
 date: 2026-08-03
+lastmod: 2026-12-27
 draft: false
 description: "Permission boundaries let you scope individual IAM identities in ways SCPs can't. Here's the developer sandbox pattern I deploy — with real policy code, the ceiling-vs-grant mental model, and the traps most teams fall into."
-summary: "How to use IAM permission boundaries to sandbox developers in AWS — with the sandbox pattern I deploy for clients, the mental model people get wrong, and when to reach for boundaries instead of SCPs."
+summary: "How to use IAM permission boundaries to sandbox developers in AWS: a working sandbox pattern, the mental model people get wrong, and when to reach for boundaries instead of SCPs."
 slug: "aws-iam-permission-boundaries"
 tags: ["AWS", "IAM", "Security", "Permission Boundaries", "Sandbox", "SCP", "Cloud Security"]
 keywords: ["aws permission boundaries", "iam permission boundary", "permission boundary vs scp", "aws developer sandbox iam", "iam permission boundary example", "aws iam sandbox account", "permission boundary terraform"]

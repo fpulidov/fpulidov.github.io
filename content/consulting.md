@@ -1,6 +1,6 @@
 ---
-title: "AWS Security Consulting — Sevilla, Spain"
-description: "AWS security consultant based in Sevilla, Spain. AWS security audits, IAM reviews, SOC 2 and ISO 27001 readiness, GuardDuty and incident response engineering. Fixed-scope, fixed-price engagements for startups and small teams across Europe."
+title: "AWS Security Consultant: Audits, IAM Reviews & Detection"
+description: "Independent AWS security consultant. Fixed-price AWS security audits, IAM reviews, GuardDuty detection and ISO 27001 readiness for small teams."
 layout: "single"
 author: "Javier Pulido"
 searchHidden: true

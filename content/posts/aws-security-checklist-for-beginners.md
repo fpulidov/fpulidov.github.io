@@ -4,7 +4,7 @@ date: 2026-07-07
 tags: ["aws", "cloud-security", "checklist", "beginner-guide", "iam", "s3", "cloudtrail"]
 keywords: ["aws security checklist", "aws security best practices checklist", "aws cloud security checklist", "aws security audit checklist", "aws account security review", "aws compliance checklist", "aws security checklist startups", "aws security quick review", "aws security best practices 2026"]
 categories: ["Cloud Security"]
-description: "The baseline I verify on every AWS security engagement — 10 checks with CLI commands covering IAM, S3, logging, and network hardening. Takes 30 minutes, catches 80% of what goes wrong."
+description: "A 30-minute AWS security baseline: 10 checks with copy-paste CLI commands for root, S3, IAM keys, CloudTrail, GuardDuty, network and secrets, with a fix for each."
 summary: "The 30-minute security baseline I run on every AWS account — 10 sections with copy-paste CLI commands covering IAM, S3, CloudTrail, network hardening, and cost monitoring."
 slug: "aws-security-checklist-2026"
 aliases: ["/posts/aws-security-checklist-2025/", "/aws-security-checklist-2025/"]
@@ -12,7 +12,7 @@ image: "/images/checklist.png"
 draft: false
 author: "Javier Pulido"
 canonicalURL: "https://thehiddenport.dev/posts/aws-security-checklist-2026/"
-lastmod: 2026-12-17
+lastmod: 2026-12-27
 enable_comments: true
 ---
 

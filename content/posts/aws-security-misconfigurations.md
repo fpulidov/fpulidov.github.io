@@ -1,11 +1,12 @@
 ---
-title: "AWS Misconfigurations I Find in Every Security Audit"
+title: "5 Common AWS Misconfigurations and How to Fix Them"
 date: 2026-07-07
+lastmod: 2026-12-27
 tags: ["aws", "cloud-security", "iam", "s3", "vpc", "compliance"]
 keywords: ["aws security misconfigurations", "aws misconfiguration examples", "common aws security mistakes", "aws security audit findings", "s3 public access fix", "iam misconfiguration fix"]
 categories: ["Cloud Security"]
-description: "The same 5 AWS misconfigurations show up in every audit I run. Here's what they are, why teams keep making them, and how to fix each one with Console and Terraform."
-summary: "Five AWS misconfigurations I find in every security audit — with Console and Terraform fixes for public S3 buckets, over-permissive IAM, open security groups, and missing monitoring."
+description: "The 5 AWS misconfigurations behind most incidents: public S3, over-permissive IAM, no MFA, open security groups, missing logging. With Console and Terraform fixes."
+summary: "Five common AWS misconfigurations, with Console and Terraform fixes for public S3 buckets, over-permissive IAM, open security groups, and missing monitoring."
 slug: "aws-security-misconfigurations-guide"
 aliases: ["/posts/aws-security-misconfigurations/"]
 draft: false
