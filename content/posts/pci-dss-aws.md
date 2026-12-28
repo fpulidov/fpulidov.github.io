@@ -1,7 +1,7 @@
 ---
 title: "PCI DSS on AWS: A Requirement-by-Requirement Checklist (v4.0.1)"
 date: 2026-12-21
-lastmod: 2026-12-21
+lastmod: 2026-12-28
 draft: false
 description: "PCI DSS v4.0.1 on AWS, one requirement at a time: what AWS covers, how to shrink scope, and the CLI checks and evidence for segmentation, MFA, logging and scanning."
 summary: "A practitioner's PCI DSS v4.0.1 checklist for AWS: what AWS's attestation covers and what it doesn't, how to keep the cardholder data environment small, all twelve requirements mapped to AWS services, and the commands and evidence for segmentation, access, logging and vulnerability testing."
@@ -135,7 +135,16 @@ Then:
 The future-dated requirement that changes the most on AWS is **8.4.2: MFA for all non-console access into the CDE**, for every user, not just administrators. "Non-console" means anything other than a physical console, so on AWS that's effectively all access. Two design choices make it straightforward:
 
 1. **Humans come in through IAM Identity Center with MFA enforced,** using permission sets for the CDE accounts. No IAM users for people.
-2. **Workloads use roles,** never long-term keys. Requirement 8.6 covers application and system accounts: no interactive logins, credentials protected and changed periodically, based on your own risk analysis. Roles with temporary credentials make that easy to evidence.
+2. **Workloads use roles,** never long-term keys. Requirement 8.6 covers application and system accounts: interactive logins only in exceptional cases that are time-limited, documented and approved by management (8.6.1), and passwords changed periodically, based on your own risk analysis (8.6.3). Roles with temporary credentials make that easy to evidence.
+
+**No passwords in code (8.6.2).** If a person could log in with an application or system account, its password can't be hard-coded in scripts, configuration files or source code. Like the rest of 8.6, this has been mandatory since March 31, 2025. Assessors are told to examine the code and config files for it, so look before they do. Check for access keys and tokens in the same pass, because they leak the same way, and search the full Git history: a deleted password is still in every clone. [Gitleaks](https://github.com/gitleaks/gitleaks) does this:
+
+```bash
+# Run inside a full (not shallow) clone of each in-scope repository
+gitleaks git --redact --report-path gitleaks-report.json .
+```
+
+It's good at keys and tokens with a recognisable format, but it can miss short or simple passwords. Search for your service account names and database connection strings as well, and don't treat a clean report as proof. Change every password you find, including the deleted ones, move it to Secrets Manager, and keep the dated report as evidence. If an AWS key turns up, [this guide covers what to do next](/posts/leaked-aws-credentials/).
 
 If IAM users still exist anywhere in scope, find the ones with a password and no MFA:
 
@@ -266,7 +275,7 @@ With a self-assessment you sign the attestation yourself, but your acquirer can 
 
 - **Scope:** data-flow diagram, account and VPC inventory, the dated scope confirmation.
 - **Network:** security group and NACL exports with the reason for each rule; the six-monthly review sign-off; segmentation test report.
-- **Access:** permission-set assignments per CDE account; access review sign-offs; MFA enforcement setting; credential report.
+- **Access:** permission-set assignments per CDE account; access review sign-offs; MFA enforcement setting; credential report; the dated secret-scan report for in-scope repositories, with what was found and when it was changed (8.6.2).
 - **Logging:** trail configuration, lifecycle and Object Lock settings, the EventBridge rules, a sample alert that fired and what happened next.
 - **Vulnerabilities:** Inspector exports, ASV passing reports for each quarter, penetration test report with retest results.
 - **Program:** targeted risk analyses, incident response plan with the last test date, the AWS AOC and Responsibility Summary with download dates.
