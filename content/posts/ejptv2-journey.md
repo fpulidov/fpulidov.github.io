@@ -13,7 +13,7 @@ enable_comments: true
 
 If your background is cloud security and you're thinking about breaking into pentesting, the eJPTv2 is a solid entry point. I prepared for it coming from years of AWS security work — hardening infrastructure, responding to incidents, writing detection rules — and found the study process both natural and surprisingly humbling.
 
-This post covers how I prepared, what resources were worth the time, and how a defender's background actually helps (and where it blinds you).
+This post covers how I prepared, what resources were worth the time, and how a defender's background actually helps (and where it blinds you). To be clear about what it's based on: I prepared for the eJPTv2 but haven't taken the exam, so this is a study guide, not an exam review.
 
 ---
 
@@ -48,7 +48,7 @@ Total: ~50–60 hours over 6 weeks. Doable alongside a full-time job if you're d
 
 - **INE's official eJPT course** — follows the exam objectives closely. Some modules feel slow, but skip at your own risk — the exam tests fundamentals, not flashy techniques.
 - **TryHackMe rooms** — specifically: "Network Exploitation Basics", "Web Fundamentals", "Nmap", "Metasploit", "SQL Injection". Hands-on practice is where the learning actually sticks.
-- **Obsidian for notes** — I built a personal knowledge base organized by technique. During the exam, having searchable notes saved me hours.
+- **Obsidian for notes** — I built a personal knowledge base organized by technique. Searchable notes should pay off in a hands-on exam like this one.
 
 ### Useful but not essential
 
@@ -86,7 +86,7 @@ Being a defender also creates blind spots:
 
 ## Exam Tips
 
-Without spoiling anything:
+These come from my preparation, not from sitting the exam:
 
 1. **Enumerate everything before exploiting anything.** Scan all ports, all hosts. Document what's open. The exam rewards thoroughness.
 2. **Take notes as you go.** Screenshot findings, write down credentials, map the network. You'll need to answer questions about your findings.
@@ -133,14 +133,14 @@ For cloud security engineers specifically, I'd recommend going from eJPT → clo
 
 ## Key Takeaway
 
-If you're in cloud security and feel like you only understand half the picture, pentesting fills in the other half. The eJPTv2 is a low-risk, high-reward way to start. Six weeks of focused study is enough if you're consistent.
+If you're in cloud security and feel like you only understand half the picture, pentesting fills in the other half. The eJPTv2 is a low-risk, high-reward way to start. Six weeks of focused study is a realistic plan if you're consistent.
 
 The skills transfer in both directions — understanding attacks makes you a better defender, and your defensive background makes you a more methodical attacker.
 
 ---
 
 **Related posts:**
-- [How I Passed the AWS Security Specialty (SCS-C02)](/posts/aws-scs-c02-exam-experience/) — my other cert experience, from the defensive side
+- [How I Passed the AWS Security Specialty (SCS-C02)](/posts/aws-scs-c02-exam-experience/) — a certification I did take, from the defensive side
 - [AWS Incident Response: 5 Scenarios & How to Contain Them](/posts/aws-incident-response-scenarios/) — the defender's side of what pentesters simulate
 - [I Investigated a Real Phishing Attack — Here's the Full Kill Chain](/posts/real-world-phishing-incident-response/) — real-world attack chain analysis
 - [Detect AWS IAM Privilege Escalation with CloudTrail](/posts/aws-detecting-privilege-escalation/) — detecting what pentesters do in AWS environments

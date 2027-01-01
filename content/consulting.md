@@ -60,7 +60,7 @@ I don't name the companies I've worked for, but this is the work.
 - **Built an automated vulnerability management program from scratch,** taking the company from no visibility to fix deadlines met consistently. *How it works: [the vulnerability management series](/posts/why-vulnerability-management-programs-fail/).*
 - **Leading PCI DSS preparation** for a tightly scoped AWS and GitHub environment: policies, evidence collection and audit readiness.
 
-**AWS Certified Security – Specialty** and **eJPTv2**. Every service below links to a guide on this site that shows the method, so you can see how I work before you call.
+**AWS Certified Security – Specialty** (2025) and **HashiCorp Certified: Terraform Associate** (2023). Every service below links to a guide on this site that shows the method, so you can see how I work before you call.
 
 ## What I do
 
